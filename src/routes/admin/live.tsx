@@ -63,6 +63,9 @@ function LivePage() {
     placeholderData: (prev) => prev,
   });
 
+  // While somebody watches one camera full screen we pull pictures faster, so
+  // it feels like a real security screen instead of a slideshow.
+  const [zoomed, setZoomed] = useState<string | null>(null);
   const { data: frames } = useQuery({
     queryKey: ["live-cameras"],
     queryFn: async () => {
@@ -72,7 +75,7 @@ function LivePage() {
         .order("device_name");
       return rows ?? [];
     },
-    refetchInterval: 2000,
+    refetchInterval: zoomed ? 700 : 2000,
     placeholderData: (prev) => prev,
   });
 
@@ -80,6 +83,16 @@ function LivePage() {
   const rows = data ?? [];
   const checkIn = rows.filter((r) => r.direction === "in").length;
   const checkOut = rows.filter((r) => r.direction === "out").length;
+  const big = cameras.find((c) => c.device_id === zoomed) ?? null;
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomed]);
 
   return (
     <div className="space-y-6">
