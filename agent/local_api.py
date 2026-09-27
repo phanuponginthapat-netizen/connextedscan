@@ -507,11 +507,12 @@ async def kiosk_alert(request: Request, x_device_key: str | None = Header(None))
     if kind in ("intrusion_attempt", "unknown_person", "failed_scan"):
         school = str(db.get_settings().get("school_name") or "โรงเรียน")
         title = "แจ้งเตือนความปลอดภัย" if kind != "intrusion_attempt" else "เตือน: พยายามบุกรุก"
+        stamp = rules.bangkok_now().strftime("%d/%m/%Y %H:%M")
+        message = detail or "พบบุคคลที่ไม่ได้ลงทะเบียนใบหน้า"
         notify.send_async(
             "failed_streak",
             f"[{school}] {title}",
-            f"{detail or 'พบบุคคลที่ไม่ได้ลงทะเบียนใบหน้า'}\n"
-            f"จุดสแกน: {device['name']}\nเวลา: {rules.bangkok_now().strftime("%d/%m/%Y %H:%M")}",
+            f"{message}\nจุดสแกน: {device['name']}\nเวลา: {stamp}",
         )
     return {"ok": True}
 
