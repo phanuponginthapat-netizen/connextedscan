@@ -49,7 +49,7 @@ function AdminLayout() {
   }
 
   return (
-    <div className="dark admin-theme flex min-h-screen bg-background text-foreground">
+    <div className="dark admin-theme flex min-h-screen w-full min-w-0 overflow-x-hidden bg-background text-foreground">
       <aside className="relative hidden w-64 shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
         <div className="pointer-events-none absolute -top-24 -left-24 size-64 rounded-full bg-sidebar-primary/10 blur-3xl" />
         <div className="pointer-events-none absolute right-0 bottom-24 size-48 rounded-full bg-sidebar-primary/5 blur-3xl" />
@@ -146,7 +146,7 @@ function AdminLayout() {
         </div>
       </aside>
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 bg-background">
         <div className="flex gap-1 overflow-x-auto border-b bg-card px-3 py-2 md:hidden">
           {nav.map((item) => (
             <Link
@@ -185,7 +185,7 @@ function AdminLayout() {
             </Button>
           </div>
         </div>
-        <main key={pathname} className="animate-rise mx-auto max-w-7xl p-6">
+        <main key={pathname} className="animate-rise mx-auto w-full min-w-0 max-w-7xl p-3 sm:p-6">
           <Outlet />
         </main>
       </div>
