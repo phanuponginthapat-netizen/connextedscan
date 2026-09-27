@@ -1235,8 +1235,8 @@ def absent_summary_text() -> tuple[str, str]:
     school = str(db.get_settings().get("school_name") or "โรงเรียน")
     lines = [
         f"สรุปการมาโรงเรียน {rules.bangkok_now().strftime('%d/%m/%Y')}",
-        f"นักเรียนมาแล้ว {stats.get('student_present', 0)} / {stats.get('student_total', 0)} คน",
-        f"บุคลากรมาแล้ว {stats.get('staff_present', 0)} / {stats.get('staff_total', 0)} คน",
+        f"นักเรียนมาแล้ว {stats.get('students_present', 0)} / {stats.get('total_students', 0)} คน",
+        f"บุคลากรมาแล้ว {stats.get('staff_present', 0)} / {stats.get('total_staff', 0)} คน",
         "",
         f"ยังไม่มา {len(rows)} คน:",
     ]
