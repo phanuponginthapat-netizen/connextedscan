@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, LogIn, LogOut, MonitorPlay } from "lucide-react";
+import { Camera, Expand, LogIn, LogOut, MonitorPlay, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCms } from "@/lib/cms-client";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const Route = createFileRoute("/admin/live")({
