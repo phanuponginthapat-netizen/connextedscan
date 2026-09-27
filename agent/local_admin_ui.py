@@ -116,6 +116,7 @@ const TABS = [
   ['device', '🚪 ประตู / พลังงาน', 'ประตูอัจฉริยะและพลังงาน', 'ทดสอบไม้กั้นและสั่งปิด-เปิดเครื่อง'],
   ['devices', '🖥️ ตู้สแกนในวง LAN', 'ตู้สแกนในวง LAN', 'เพิ่มตู้สแกนหลายเครื่องที่ใช้ข้อมูลชุดเดียวกัน'],
   ['live', '📹 กล้องสด', 'กล้องสดจากตู้สแกน', 'ดูภาพสดขณะนักเรียนเข้ามาสแกน'],
+  ['notify', '🔔 แจ้งเตือนอัตโนมัติ', 'แจ้งเตือนอัตโนมัติ', 'ส่งอีเมลและ LINE เมื่อมีคนขาด สาย หรือคนแปลกหน้า'],
   ['health', '❤️ สุขภาพระบบ', 'สุขภาพระบบ', 'พื้นที่ว่าง ขนาดข้อมูล และการล้างข้อมูลเก่า'],
   ['backup', '💾 สำรองข้อมูล', 'สำรองและกู้คืนข้อมูล', 'ไฟล์เดียวย้ายเครื่องได้ทั้งระบบ'],
   ['audit', '🧾 บันทึกการใช้งาน', 'บันทึกการใช้งาน', 'ใครแก้ไขอะไร เมื่อไร'],
@@ -178,7 +179,7 @@ async function render() {
   const map = { overview: renderOverview, people: renderPeople, import: renderImport, enroll: renderEnroll,
     history: renderHistory, report: renderReport, class_report: renderClassReport, certificate: renderCertificate, visitors: renderVisitors, guests: renderGuests,
     content: renderContent, settings: renderSettings, device: renderDevice, devices: renderDevices,
-    live: renderLive, health: renderHealth,
+    live: renderLive, health: renderHealth, notify: renderNotify,
     backup: renderBackup, audit: renderAudit };
   try { await (map[TAB] || renderOverview)(view); }
   catch (e) { view.innerHTML = `<div class="card msg bad">${esc(e.message)}</div>`; }
