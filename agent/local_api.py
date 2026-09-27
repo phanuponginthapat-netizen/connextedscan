@@ -33,6 +33,7 @@ from starlette.concurrency import run_in_threadpool
 
 import localdb as db
 import local_rules as rules
+import local_notify as notify
 import local_voice
 
 
@@ -510,7 +511,7 @@ async def kiosk_alert(request: Request, x_device_key: str | None = Header(None))
             "failed_streak",
             f"[{school}] {title}",
             f"{detail or 'พบบุคคลที่ไม่ได้ลงทะเบียนใบหน้า'}\n"
-            f"จุดสแกน: {device['name']}\nเวลา: {rules.bangkok_time_text()}",
+            f"จุดสแกน: {device['name']}\nเวลา: {rules.bangkok_now().strftime("%d/%m/%Y %H:%M")}",
         )
     return {"ok": True}
 
