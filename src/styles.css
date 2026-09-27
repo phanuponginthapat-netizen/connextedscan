@@ -200,9 +200,17 @@
   }
 
   body {
+    margin: 0;
+    min-width: 100%;
+    min-height: 100vh;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+
+  body > div:first-child {
+    width: 100%;
+    min-width: 0;
   }
 
   h1,
