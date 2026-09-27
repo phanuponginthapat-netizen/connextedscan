@@ -116,6 +116,7 @@ const TABS = [
   ['device', '🚪 ประตู / พลังงาน', 'ประตูอัจฉริยะและพลังงาน', 'ทดสอบไม้กั้นและสั่งปิด-เปิดเครื่อง'],
   ['devices', '🖥️ ตู้สแกนในวง LAN', 'ตู้สแกนในวง LAN', 'เพิ่มตู้สแกนหลายเครื่องที่ใช้ข้อมูลชุดเดียวกัน'],
   ['live', '📹 กล้องสด', 'กล้องสดจากตู้สแกน', 'ดูภาพสดขณะนักเรียนเข้ามาสแกน'],
+  ['notify', '🔔 แจ้งเตือนอัตโนมัติ', 'แจ้งเตือนอัตโนมัติ', 'ส่งอีเมลและ LINE เมื่อมีคนขาด สาย หรือคนแปลกหน้า'],
   ['health', '❤️ สุขภาพระบบ', 'สุขภาพระบบ', 'พื้นที่ว่าง ขนาดข้อมูล และการล้างข้อมูลเก่า'],
   ['backup', '💾 สำรองข้อมูล', 'สำรองและกู้คืนข้อมูล', 'ไฟล์เดียวย้ายเครื่องได้ทั้งระบบ'],
   ['audit', '🧾 บันทึกการใช้งาน', 'บันทึกการใช้งาน', 'ใครแก้ไขอะไร เมื่อไร'],
@@ -178,7 +179,7 @@ async function render() {
   const map = { overview: renderOverview, people: renderPeople, import: renderImport, enroll: renderEnroll,
     history: renderHistory, report: renderReport, class_report: renderClassReport, certificate: renderCertificate, visitors: renderVisitors, guests: renderGuests,
     content: renderContent, settings: renderSettings, device: renderDevice, devices: renderDevices,
-    live: renderLive, health: renderHealth,
+    live: renderLive, health: renderHealth, notify: renderNotify,
     backup: renderBackup, audit: renderAudit };
   try { await (map[TAB] || renderOverview)(view); }
   catch (e) { view.innerHTML = `<div class="card msg bad">${esc(e.message)}</div>`; }
@@ -1107,6 +1108,101 @@ async function renderAudit(view) {
     ${d.items.map((r) => `<tr><td>${timeText(r.created_at)}</td><td>${esc(r.action)}</td>
       <td>${esc(r.detail || r.target || '')}</td></tr>`).join('') || '<tr><td colspan="3">ยังไม่มีบันทึก</td></tr>'}
     </tbody></table></div>`;
+}
+
+/* ----------------------------------------------------------- notifications */
+const NOTIFY_EVENTS = [
+  ['absent', 'ขาด / ยังไม่มา'],
+  ['late', 'มาสาย'],
+  ['failed_streak', 'สแกนไม่ผ่าน / คนแปลกหน้า'],
+  ['device_offline', 'ตู้สแกนออฟไลน์'],
+];
+async function renderNotify(view) {
+  const d = await api('/api/local/notify');
+  const s = d.settings || {};
+  const on = (k, def) => (s[k] ?? def) ? 'checked' : '';
+  view.innerHTML = `
+    <div class="card">
+      <h3>ช่องทางการแจ้งเตือน</h3>
+      <p class="hint">ระบบสแกนทำงานได้แม้ไม่มีอินเทอร์เน็ต ข้อความจะถูกส่งเมื่อเครื่องต่อเน็ตได้</p>
+      <label><input type="checkbox" id="n_email" ${on('notify_email_enabled', false)}> ส่งทางอีเมล</label>
+      <div class="grid2">
+        <label>เซิร์ฟเวอร์อีเมล (SMTP)<input id="n_host" value="${esc(s.smtp_host || '')}" placeholder="smtp.gmail.com"></label>
+        <label>พอร์ต<input id="n_port" type="number" value="${esc(s.smtp_port || 587)}"></label>
+        <label>บัญชีผู้ส่ง<input id="n_user" value="${esc(s.smtp_user || '')}" placeholder="school@gmail.com"></label>
+        <label>รหัสผ่านแอป<input id="n_pass" type="password" value="${esc(s.smtp_password || '')}"></label>
+        <label>อีเมลที่แสดงเป็นผู้ส่ง<input id="n_from" value="${esc(s.smtp_from || '')}"></label>
+      </div>
+      <label><input type="checkbox" id="n_line" ${on('notify_line_enabled', false)}> ส่งทาง LINE</label>
+      <label>โทเคนช่อง LINE (Messaging API)<input id="n_token" value="${esc(s.line_channel_token || '')}"></label>
+      <h3>เหตุการณ์ที่ต้องการให้แจ้ง</h3>
+      <div class="grid2">
+        ${NOTIFY_EVENTS.map(([k, label]) =>
+          `<label><input type="checkbox" id="ev_${k}" ${on('notify_' + k, true)}> ${label}</label>`).join('')}
+        <label>เวลาส่งสรุปรายชื่อผู้ยังไม่มา<input id="n_time" type="time" value="${esc(s.notify_daily_time || '17:00')}"></label>
+      </div>
+      <div class="row">
+        <button onclick="saveNotify()">บันทึก</button>
+        <button class="ghost" onclick="testNotify()">ส่งข้อความทดสอบ</button>
+        <button class="ghost" onclick="sendAbsentNow()">ส่งรายชื่อผู้ยังไม่มาเดี๋ยวนี้</button>
+      </div>
+      <div id="notifyMsg" class="msg hide"></div>
+    </div>
+    <div class="card">
+      <h3>ผู้รับแจ้งเตือน</h3>
+      <div class="grid2">
+        <label>ชื่อผู้รับ<input id="r_name" placeholder="ผู้อำนวยการ"></label>
+        <label>อีเมล<input id="r_email" placeholder="name@school.ac.th"></label>
+        <label>LINE user ID<input id="r_line" placeholder="Uxxxxxxxx"></label>
+      </div>
+      <button onclick="addRecipient()">เพิ่มผู้รับ</button>
+      <table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>LINE</th><th></th></tr></thead><tbody>
+        ${(d.recipients || []).map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.email || '-')}</td>
+          <td>${esc(r.line_user_id || '-')}</td>
+          <td><button class="ghost" onclick="delRecipient('${r.id}')">ลบ</button></td></tr>`).join('')
+          || '<tr><td colspan="4">ยังไม่มีผู้รับแจ้งเตือน</td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+function notifyMsg(text, bad) {
+  const box = $('#notifyMsg');
+  box.textContent = text; box.className = 'msg ' + (bad ? 'bad' : 'ok');
+}
+async function saveNotify() {
+  const body = {
+    notify_email_enabled: $('#n_email').checked, notify_line_enabled: $('#n_line').checked,
+    smtp_host: $('#n_host').value.trim(), smtp_port: Number($('#n_port').value) || 587,
+    smtp_user: $('#n_user').value.trim(), smtp_password: $('#n_pass').value,
+    smtp_from: $('#n_from').value.trim() || $('#n_user').value.trim(),
+    line_channel_token: $('#n_token').value.trim(), notify_daily_time: $('#n_time').value || '17:00',
+  };
+  NOTIFY_EVENTS.forEach(([k]) => { body['notify_' + k] = $('#ev_' + k).checked; });
+  try { await api('/api/local/settings', { method: 'POST', body: JSON.stringify(body) }); notifyMsg('บันทึกแล้ว'); }
+  catch (e) { notifyMsg(e.message, true); }
+}
+async function testNotify() {
+  notifyMsg('กำลังส่ง…');
+  try { const r = await api('/api/local/notify/test', { method: 'POST' });
+    notifyMsg(`ส่งแล้ว อีเมล ${r.email} คน · LINE ${r.line} คน`); }
+  catch (e) { notifyMsg(e.message, true); }
+}
+async function sendAbsentNow() {
+  notifyMsg('กำลังส่งรายชื่อ…');
+  try { const r = await api('/api/local/notify/absent', { method: 'POST' });
+    notifyMsg(`ส่งแล้ว อีเมล ${r.email} คน · LINE ${r.line} คน`); }
+  catch (e) { notifyMsg(e.message, true); }
+}
+async function addRecipient() {
+  try {
+    await api('/api/local/notify', { method: 'POST', body: JSON.stringify({
+      name: $('#r_name').value, email: $('#r_email').value, line_user_id: $('#r_line').value,
+      events: NOTIFY_EVENTS.map(([k]) => k) }) });
+    render();
+  } catch (e) { notifyMsg(e.message, true); }
+}
+async function delRecipient(id) {
+  if (!confirm('ลบผู้รับนี้?')) return;
+  await api('/api/local/notify/' + id, { method: 'DELETE' }); render();
 }
 
 boot();

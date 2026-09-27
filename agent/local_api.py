@@ -33,6 +33,7 @@ from starlette.concurrency import run_in_threadpool
 
 import localdb as db
 import local_rules as rules
+import local_notify as notify
 import local_voice
 
 
@@ -495,12 +496,24 @@ async def kiosk_alert(request: Request, x_device_key: str | None = Header(None))
     data = decode_jpeg(body.get("snapshot"))
     if data:
         path = save_jpeg(os.path.join(db.SNAPSHOT_DIR, "alerts"), f"{int(time.time()*1000)}.jpg", data)
+    kind = str(body.get("kind") or "failed_scan")[:40]
+    detail = str(body.get("message") or body.get("detail") or "")[:300]
     db.run(
         "INSERT INTO security_alerts (id, kind, detail, snapshot_path, device_id, device_name,"
         " created_at) VALUES (?,?,?,?,?,?,?)",
-        (db.new_id(), str(body.get("kind") or "failed_scan")[:40],
-         str(body.get("message") or body.get("detail") or "")[:300], path, device["id"], device["name"], db.now_iso()),
+        (db.new_id(), kind, detail, path, device["id"], device["name"], db.now_iso()),
     )
+    # Tell the people in charge right away when somebody keeps trying to get in.
+    if kind in ("intrusion_attempt", "unknown_person", "failed_scan"):
+        school = str(db.get_settings().get("school_name") or "โรงเรียน")
+        title = "แจ้งเตือนความปลอดภัย" if kind != "intrusion_attempt" else "เตือน: พยายามบุกรุก"
+        stamp = rules.bangkok_now().strftime("%d/%m/%Y %H:%M")
+        message = detail or "พบบุคคลที่ไม่ได้ลงทะเบียนใบหน้า"
+        notify.send_async(
+            "failed_streak",
+            f"[{school}] {title}",
+            f"{message}\nจุดสแกน: {device['name']}\nเวลา: {stamp}",
+        )
     return {"ok": True}
 
 
@@ -1202,6 +1215,89 @@ async def settings_post(request: Request, x_local_token: str | None = Header(Non
     # The program already answers the school LAN whenever it starts, so no
     # restart is needed when this switch changes.
     return {"settings": settings, "restarting": False}
+
+
+# --------------------------------------------- admin: notifications (mail/LINE)
+
+
+def absent_summary_text() -> tuple[str, str]:
+    """Today's arrivals and the names nobody has seen yet."""
+    stats = today_stats()
+    today = rules.bangkok_date_iso()
+    rows = db.query(
+        "SELECT s.full_name, s.student_code, s.class_room, s.department, s.person_type"
+        " FROM students s WHERE s.is_active = 1 AND IFNULL(s.person_type,'student') <> 'visitor'"
+        " AND s.id NOT IN (SELECT student_id FROM attendance_logs WHERE status = 'ok'"
+        " AND direction = 'in' AND date(scanned_at, '+7 hours') = ?)"
+        " ORDER BY s.person_type, s.class_room, s.full_name",
+        (today,),
+    )
+    school = str(db.get_settings().get("school_name") or "โรงเรียน")
+    lines = [
+        f"สรุปการมาโรงเรียน {rules.bangkok_now().strftime('%d/%m/%Y')}",
+        f"นักเรียนมาแล้ว {stats.get('students_present', 0)} / {stats.get('total_students', 0)} คน",
+        f"บุคลากรมาแล้ว {stats.get('staff_present', 0)} / {stats.get('total_staff', 0)} คน",
+        "",
+        f"ยังไม่มา {len(rows)} คน:",
+    ]
+    for row in rows[:200]:
+        place = row.get("department") if row.get("person_type") == "staff" else row.get("class_room")
+        lines.append(f"- {row.get('full_name')} ({row.get('student_code')}) {place or ''}".rstrip())
+    if len(rows) > 200:
+        lines.append(f"... และอีก {len(rows) - 200} คน")
+    return f"[{school}] รายชื่อผู้ที่ยังไม่มาวันนี้", "\n".join(lines)
+
+
+@router.get("/api/local/notify")
+def notify_list(x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    return {"recipients": notify.list_recipients(), "events": notify.EVENTS,
+            "settings": db.get_settings()}
+
+
+@router.post("/api/local/notify")
+async def notify_add(request: Request, x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    body = await request.json()
+    try:
+        created = notify.save_recipient(
+            str(body.get("name") or ""), str(body.get("email") or ""),
+            str(body.get("line_user_id") or ""),
+            [str(e) for e in (body.get("events") or [])],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, **created}
+
+
+@router.delete("/api/local/notify/{row_id}")
+def notify_delete(row_id: str, x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    notify.delete_recipient(row_id)
+    return {"ok": True}
+
+
+@router.post("/api/local/notify/test")
+async def notify_test(x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    school = str(db.get_settings().get("school_name") or "โรงเรียน")
+    result = await run_in_threadpool(
+        notify.send, "daily_summary", f"[{school}] ทดสอบการแจ้งเตือน",
+        "ข้อความทดสอบจากระบบบันทึกเวลาด้วยใบหน้า หากได้รับข้อความนี้ การตั้งค่าถูกต้องแล้ว",
+    )
+    if not result.get("email") and not result.get("line"):
+        raise HTTPException(status_code=400,
+                            detail="ยังส่งไม่ออก ตรวจผู้รับ อีเมลของโรงเรียน หรือโทเคน LINE อีกครั้ง")
+    return {"ok": True, **result}
+
+
+@router.post("/api/local/notify/absent")
+async def notify_absent_now(x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    subject, body = await run_in_threadpool(absent_summary_text)
+    result = await run_in_threadpool(notify.send, "absent", subject, body)
+    return {"ok": True, **result}
+
 
 
 @router.get("/api/local/broadcast-media")

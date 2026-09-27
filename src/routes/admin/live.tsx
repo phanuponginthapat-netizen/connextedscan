@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, LogIn, LogOut, MonitorPlay } from "lucide-react";
+import { Camera, Expand, LogIn, LogOut, MonitorPlay, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCms } from "@/lib/cms-client";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const Route = createFileRoute("/admin/live")({
@@ -61,6 +63,9 @@ function LivePage() {
     placeholderData: (prev) => prev,
   });
 
+  // While somebody watches one camera full screen we pull pictures faster, so
+  // it feels like a real security screen instead of a slideshow.
+  const [zoomed, setZoomed] = useState<string | null>(null);
   const { data: frames } = useQuery({
     queryKey: ["live-cameras"],
     queryFn: async () => {
@@ -70,7 +75,7 @@ function LivePage() {
         .order("device_name");
       return rows ?? [];
     },
-    refetchInterval: 2000,
+    refetchInterval: zoomed ? 700 : 2000,
     placeholderData: (prev) => prev,
   });
 
@@ -78,6 +83,16 @@ function LivePage() {
   const rows = data ?? [];
   const checkIn = rows.filter((r) => r.direction === "in").length;
   const checkOut = rows.filter((r) => r.direction === "out").length;
+  const big = cameras.find((c) => c.device_id === zoomed) ?? null;
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomed]);
 
   return (
     <div className="space-y-6">
@@ -114,16 +129,25 @@ function LivePage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {cameras.map((cam) => {
-              const fresh = Date.now() - new Date(cam.updated_at).getTime() < 15000;
+              const age = Date.now() - new Date(cam.updated_at).getTime();
+              const state = age < 15000 ? "สด" : age < 120000 ? "ภาพค้าง" : "ออฟไลน์";
               return (
                 <Card key={cam.device_id} className="overflow-hidden">
-                  <img src={cam.image} alt={`ภาพสดจาก ${cam.device_name}`} className="w-full" />
+                  <button
+                    type="button"
+                    onClick={() => setZoomed(cam.device_id)}
+                    className="group relative block w-full cursor-zoom-in"
+                    aria-label={`ดูภาพใหญ่จาก ${cam.device_name || "ตู้สแกน"}`}
+                  >
+                    <img src={cam.image} alt={`ภาพสดจาก ${cam.device_name}`} className="w-full" />
+                    <span className="absolute inset-0 grid place-items-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                      <Expand className="size-8" />
+                    </span>
+                  </button>
                   <CardContent className="space-y-1 p-3">
                     <p className="flex items-center gap-2 font-semibold">
                       {cam.device_name || "ตู้สแกน"}
-                      <Badge variant={fresh ? "default" : "secondary"}>
-                        {fresh ? "สด" : "ภาพค้าง"}
-                      </Badge>
+                      <Badge variant={state === "สด" ? "default" : "secondary"}>{state}</Badge>
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
                       {cam.status || "กำลังรอผู้ใช้งาน"} • {timeText(cam.updated_at)}
@@ -135,6 +159,31 @@ function LivePage() {
           </div>
         )}
       </section>
+
+      {big ? (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-black/95 p-4"
+          role="dialog"
+          aria-label="ภาพสดขนาดใหญ่"
+        >
+          <div className="flex items-center justify-between gap-3 text-white">
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold">{big.device_name || "ตู้สแกน"}</p>
+              <p className="truncate text-sm text-white/70">
+                {big.status || "กำลังรอผู้ใช้งาน"} • {timeText(big.updated_at)}
+              </p>
+            </div>
+            <Button variant="secondary" onClick={() => setZoomed(null)}>
+              <X className="size-4" /> ปิด
+            </Button>
+          </div>
+          <img
+            src={big.image}
+            alt={`ภาพสดจาก ${big.device_name}`}
+            className="mt-3 min-h-0 flex-1 rounded-xl object-contain"
+          />
+        </div>
+      ) : null}
 
       {rows.length === 0 ? (
         <p className="py-20 text-center text-lg text-muted-foreground">ยังไม่มีการสแกนวันนี้</p>
