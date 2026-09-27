@@ -495,12 +495,23 @@ async def kiosk_alert(request: Request, x_device_key: str | None = Header(None))
     data = decode_jpeg(body.get("snapshot"))
     if data:
         path = save_jpeg(os.path.join(db.SNAPSHOT_DIR, "alerts"), f"{int(time.time()*1000)}.jpg", data)
+    kind = str(body.get("kind") or "failed_scan")[:40]
+    detail = str(body.get("message") or body.get("detail") or "")[:300]
     db.run(
         "INSERT INTO security_alerts (id, kind, detail, snapshot_path, device_id, device_name,"
         " created_at) VALUES (?,?,?,?,?,?,?)",
-        (db.new_id(), str(body.get("kind") or "failed_scan")[:40],
-         str(body.get("message") or body.get("detail") or "")[:300], path, device["id"], device["name"], db.now_iso()),
+        (db.new_id(), kind, detail, path, device["id"], device["name"], db.now_iso()),
     )
+    # Tell the people in charge right away when somebody keeps trying to get in.
+    if kind in ("intrusion_attempt", "unknown_person", "failed_scan"):
+        school = str(db.get_settings().get("school_name") or "โรงเรียน")
+        title = "แจ้งเตือนความปลอดภัย" if kind != "intrusion_attempt" else "เตือน: พยายามบุกรุก"
+        notify.send_async(
+            "failed_streak",
+            f"[{school}] {title}",
+            f"{detail or 'พบบุคคลที่ไม่ได้ลงทะเบียนใบหน้า'}\n"
+            f"จุดสแกน: {device['name']}\nเวลา: {rules.bangkok_time_text()}",
+        )
     return {"ok": True}
 
 
