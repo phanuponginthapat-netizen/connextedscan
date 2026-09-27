@@ -1471,6 +1471,8 @@ if __name__ == "__main__":
     threading.Thread(target=power_loop, daemon=True).start()
     threading.Thread(target=update_loop, daemon=True).start()
     threading.Thread(target=second_camera_loop, daemon=True).start()
+    if STANDALONE:
+        threading.Thread(target=notify_daily_loop, daemon=True).start()
 
     def warm_engine() -> None:
         try:
