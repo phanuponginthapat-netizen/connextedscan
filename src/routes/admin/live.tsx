@@ -129,16 +129,25 @@ function LivePage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {cameras.map((cam) => {
-              const fresh = Date.now() - new Date(cam.updated_at).getTime() < 15000;
+              const age = Date.now() - new Date(cam.updated_at).getTime();
+              const state = age < 15000 ? "สด" : age < 120000 ? "ภาพค้าง" : "ออฟไลน์";
               return (
                 <Card key={cam.device_id} className="overflow-hidden">
-                  <img src={cam.image} alt={`ภาพสดจาก ${cam.device_name}`} className="w-full" />
+                  <button
+                    type="button"
+                    onClick={() => setZoomed(cam.device_id)}
+                    className="group relative block w-full cursor-zoom-in"
+                    aria-label={`ดูภาพใหญ่จาก ${cam.device_name || "ตู้สแกน"}`}
+                  >
+                    <img src={cam.image} alt={`ภาพสดจาก ${cam.device_name}`} className="w-full" />
+                    <span className="absolute inset-0 grid place-items-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                      <Expand className="size-8" />
+                    </span>
+                  </button>
                   <CardContent className="space-y-1 p-3">
                     <p className="flex items-center gap-2 font-semibold">
                       {cam.device_name || "ตู้สแกน"}
-                      <Badge variant={fresh ? "default" : "secondary"}>
-                        {fresh ? "สด" : "ภาพค้าง"}
-                      </Badge>
+                      <Badge variant={state === "สด" ? "default" : "secondary"}>{state}</Badge>
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
                       {cam.status || "กำลังรอผู้ใช้งาน"} • {timeText(cam.updated_at)}
@@ -150,6 +159,31 @@ function LivePage() {
           </div>
         )}
       </section>
+
+      {big ? (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-black/95 p-4"
+          role="dialog"
+          aria-label="ภาพสดขนาดใหญ่"
+        >
+          <div className="flex items-center justify-between gap-3 text-white">
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold">{big.device_name || "ตู้สแกน"}</p>
+              <p className="truncate text-sm text-white/70">
+                {big.status || "กำลังรอผู้ใช้งาน"} • {timeText(big.updated_at)}
+              </p>
+            </div>
+            <Button variant="secondary" onClick={() => setZoomed(null)}>
+              <X className="size-4" /> ปิด
+            </Button>
+          </div>
+          <img
+            src={big.image}
+            alt={`ภาพสดจาก ${big.device_name}`}
+            className="mt-3 min-h-0 flex-1 rounded-xl object-contain"
+          />
+        </div>
+      ) : null}
 
       {rows.length === 0 ? (
         <p className="py-20 text-center text-lg text-muted-foreground">ยังไม่มีการสแกนวันนี้</p>
