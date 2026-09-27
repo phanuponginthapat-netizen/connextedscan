@@ -125,6 +125,22 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "live_view_enabled": True,
     "lan_enabled": True,
     "lan_port": 8899,
+    # Automatic notifications by email and LINE (needs internet only at the
+    # moment a message is sent; scanning always keeps working offline).
+    "notify_email_enabled": False,
+    "notify_line_enabled": False,
+    "smtp_host": "",
+    "smtp_port": 587,
+    "smtp_user": "",
+    "smtp_password": "",
+    "smtp_from": "",
+    "line_channel_token": "",
+    "notify_absent": True,
+    "notify_late": True,
+    "notify_failed_streak": True,
+    "notify_device_offline": True,
+    "notify_daily_time": "17:00",
+    "notify_daily_summary": False,
 }
 
 # Look-and-feel and wording of the kiosk screen and the printed reports — the
@@ -266,6 +282,15 @@ CREATE TABLE IF NOT EXISTS devices (
   is_active INTEGER NOT NULL DEFAULT 1,
   last_seen TEXT,
   last_scan_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notification_recipients (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  email TEXT,
+  line_user_id TEXT,
+  events TEXT NOT NULL DEFAULT '',
+  is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL
 );
 """
