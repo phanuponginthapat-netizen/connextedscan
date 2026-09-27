@@ -852,6 +852,29 @@ def self_update_once() -> bool:
     return changed
 
 
+def notify_daily_loop() -> None:
+    """Standalone only: mail/LINE the list of people who never arrived today."""
+    sent_for = ""
+    while True:
+        try:
+            import local_api
+            import local_notify
+            import local_rules
+
+            settings = local_api.db.get_settings()
+            today = local_rules.bangkok_date_iso()
+            wanted = str(settings.get("notify_daily_time") or "17:00")
+            due = local_rules.bangkok_minutes() >= local_rules.time_to_minutes(wanted)
+            workday = local_rules.is_work_day(settings, local_rules.bangkok_weekday())
+            if due and workday and sent_for != today and settings.get("notify_absent", True):
+                subject, body = local_api.absent_summary_text()
+                local_notify.send("absent", subject, body)
+                sent_for = today
+        except Exception as exc:  # noqa: BLE001
+            print(f"[agent] daily notification failed: {exc}")
+        time.sleep(60)
+
+
 def update_loop() -> None:
     while True:
         time.sleep(3600)
