@@ -775,7 +775,7 @@ app.whenReady().then(async () => {
     startAgent();
     openKiosk();
     startHealthWatch();
-    void checkForUpdates({ initial: true });
+    void checkForUpdates();
   }
   setInterval(() => {
     void checkForUpdates();
