@@ -218,6 +218,14 @@ function SettingsPage() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["broadcast-media"] }),
   });
+  const updateMediaVolume = useMutation({
+    mutationFn: async ({ id, volume }: { id: string; volume: number }) => {
+      const { error } = await supabase.from("broadcast_media").update({ volume: Math.min(Math.max(volume, 0), 100) }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("บันทึกระดับเสียงแล้ว"); qc.invalidateQueries({ queryKey: ["broadcast-media"] }); },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   const { data } = useQuery({
     queryKey: ["settings"],
