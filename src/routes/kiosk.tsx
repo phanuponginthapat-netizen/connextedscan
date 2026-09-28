@@ -526,7 +526,7 @@ function Kiosk() {
   useEffect(() => {
     let stream: MediaStream | null = null;
     navigator.mediaDevices
-      .getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } })
+      .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } })
       .then((s) => {
         stream = s;
         if (videoRef.current) videoRef.current.srcObject = s;
@@ -549,7 +549,8 @@ function Kiosk() {
   // kiosk PC work much harder than it needs to.
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const capture = useCallback((video: HTMLVideoElement, quality: number) => {
-    const maxWidth = 640;
+    // More detail on distant faces, without processing a full HD frame on a low-power kiosk.
+    const maxWidth = 960;
     const scale = video.videoWidth > maxWidth ? maxWidth / video.videoWidth : 1;
     const width = Math.round(video.videoWidth * scale);
     const height = Math.round(video.videoHeight * scale);

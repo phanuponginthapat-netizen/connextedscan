@@ -1206,6 +1206,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     min_coverage = 0.03 if abs(configured_coverage - 0.10) < 0.0001 else configured_coverage
 
     if scene_is_static(arr):
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "no_face",
             "message": "",
@@ -1216,6 +1217,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     dets, kpss, arr = detect_adaptive(arr, det_min)
     strong = [i for i in range(dets.shape[0]) if float(dets[i, 4]) >= det_min]
     if not strong:
+        _confirm.update(id=None, t=0, count=0)
         _motion["visual"] = None
         return {"result": "no_face", "message": ""}
 
@@ -1227,6 +1229,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     # Only faces big enough to matter count as "people standing at the kiosk".
     big = [i for i in strong if areas[i] / frame_area >= max(min_coverage, 0.01)]
     if not big:
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "no_face",
             "message": "กรุณาเข้าใกล้กล้องอีกนิด",
@@ -1244,11 +1247,13 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     present = [i for i in big if inside_guide(i)]
     if not present:
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "no_face",
             "message": "กรุณาจัดใบหน้าให้อยู่ในกรอบ",
         }
     if len(present) > 1:
+        _confirm.update(id=None, t=0, count=0)
         visual_index = max(present, key=lambda i: areas[i])
         return {
             "result": "multiple_faces",
@@ -1264,6 +1269,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         if i == idx_main:
             continue
         if areas[i] >= areas[idx_main] * 0.6 and inside_guide_margin(dets, i, cx, cy, rx, ry):
+            _confirm.update(id=None, t=0, count=0)
             return {
                 "result": "multiple_faces",
                 "message": "มีคนอื่นอยู่ใกล้กรอบเกินไป กรุณาแสกนทีละคน",
@@ -1286,6 +1292,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     if settings.get("require_liveness") and not looks_like_a_real_person(
         cv2.resize(raw_frame, (arr.shape[1], arr.shape[0])), face
     ):
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "denied",
             "message": "ตรวจพบว่าไม่ใช่บุคคลจริง",
@@ -1295,6 +1302,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         }
 
     if matrix.shape[0] == 0:
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "denied",
             "message": "ยังไม่มีข้อมูลใบหน้าในระบบ",
