@@ -694,8 +694,9 @@ async function renderSettings(view) {
 async function loadBroadcast() {
   const box = $('#broadcast_list'); if (!box) return;
   const data = await api('/api/local/broadcast-media');
-  box.innerHTML = (data.items || []).map((item) => `<div class="card" style="margin:0"><b>${esc(item.title || 'สื่อประชาสัมพันธ์')}</b><p class="sub">${item.media_type === 'video' ? 'วิดีโอ' : 'รูปภาพ'}</p><button class="btn danger" onclick="deleteBroadcast('${item.id}')">ลบ</button></div>`).join('') || '<p class="hint">ยังไม่มีสื่อ หน้าพักจะแสดงชื่อโรงเรียนและสถิติ</p>';
+  box.innerHTML = (data.items || []).map((item) => `<div class="card" style="margin:0"><b>${esc(item.title || 'สื่อประชาสัมพันธ์')}</b><p class="sub">${item.media_type === 'video' ? 'วิดีโอ' : 'รูปภาพ'}</p>${item.media_type === 'video' ? `<label class="sub" style="display:flex;align-items:center;gap:8px">ระดับเสียง <input type="range" min="0" max="100" step="5" value="${item.volume ?? 30}" style="flex:1" onmouseup="setBroadcastVolume('${item.id}', this.value)" ontouchend="setBroadcastVolume('${item.id}', this.value)"> <span>${item.volume ?? 30}%</span></label>` : ''}<button class="btn danger" onclick="deleteBroadcast('${item.id}')">ลบ</button></div>`).join('') || '<p class="hint">ยังไม่มีสื่อ หน้าพักจะแสดงชื่อโรงเรียนและสถิติ</p>';
 }
+async function setBroadcastVolume(id, volume) { await api('/api/local/broadcast-media/' + id, { method:'PATCH', body: JSON.stringify({ volume: Number(volume) }) }); loadBroadcast(); }
 async function uploadBroadcast() {
   const input = $('#broadcast_file'); const file = input.files[0]; if (!file) return alert('กรุณาเลือกไฟล์');
   if (file.size > 1024 * 1024 * 1024) return alert('ไฟล์ต้องมีขนาดไม่เกิน 1 GB');
