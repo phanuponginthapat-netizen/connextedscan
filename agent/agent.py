@@ -1443,7 +1443,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     with lock:
         state["last_upload_error"] = str(last_error)[:200]
     return door_react({
-        "result": "denied",
+        "result": "verification_unavailable",
         "offline": True,
         "message": "ตรวจสอบกับระบบกลางไม่ได้ ประตูยังไม่เปิด กรุณาติดต่อเจ้าหน้าที่",
         "speak": "ระบบกลางไม่พร้อม กรุณาติดต่อเจ้าหน้าที่",
