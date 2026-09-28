@@ -456,7 +456,7 @@ def list_active_people() -> list[dict]:
 def list_ready_faces() -> list[dict]:
     rows = query(
         "SELECT f.* FROM student_faces f JOIN students s ON s.id = f.student_id "
-        "WHERE s.is_active = 1 AND f.embedding IS NOT NULL AND f.source <> 'auto'"
+        "WHERE s.is_active = 1 AND f.status = 'ready' AND f.embedding IS NOT NULL AND f.source <> 'auto'"
     )
     return [face_dict(r) for r in rows]
 

@@ -234,7 +234,7 @@ def rebuild_matrix_locked() -> None:
     rows, owners, geoms = [], [], []
     for face in state["faces"].values():
         vec = np.array(face.get("embedding") or [], dtype=np.float32)
-        if vec.size:
+        if vec.size == 512 and np.all(np.isfinite(vec)) and np.linalg.norm(vec) > 0 and face.get("student_id") in state["students"]:
             rows.append(normalise(vec))
             owners.append(face["student_id"])
             geoms.append(face.get("geometry") or None)
@@ -1308,11 +1308,11 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             if sim is not None:
                 combined[int(i)] = (1.0 - geo_weight) * scores[int(i)] + geo_weight * sim
 
-    # Decide per person, not per photo: a student with several good photos
-    # should beat a stranger who happens to match one odd-angle photo.
+    # Identity selection must use ArcFace alone. Geometry is a secondary veto,
+    # never a way to promote a weak embedding into another person's identity.
     per_student: dict[str, float] = {}
     for i, owner in enumerate(owners):
-        value = float(combined[i])
+        value = float(scores[i])
         if value > per_student.get(owner, -2.0):
             per_student[owner] = value
 

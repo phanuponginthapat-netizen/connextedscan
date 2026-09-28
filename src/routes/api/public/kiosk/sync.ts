@@ -81,10 +81,11 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
 
         // A photo still needs local ArcFace work whenever it has no ArcFace
         // embedding yet, even if the browser already measured it (status ready).
-        const pending = (faces ?? []).filter((f) => !f.embedding);
+        const activeIds = new Set((students ?? []).map((student) => student.id));
+        const pending = (faces ?? []).filter((f) => activeIds.has(f.student_id) && f.source !== "auto" && !f.embedding);
         // Never identify people from automatically learned scan snapshots.
         // A previous false positive could otherwise poison future matches.
-        const readyAll = (faces ?? []).filter((f) => f.embedding && f.source !== "auto");
+        const readyAll = (faces ?? []).filter((f) => activeIds.has(f.student_id) && f.status === "ready" && f.embedding && f.source !== "auto");
         const ready = readyAll
           .filter((f) => !incremental || known[f.id] !== versionOf(f))
           .map((f) => ({
