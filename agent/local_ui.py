@@ -92,7 +92,7 @@ let content = {};
 let busy = false, pausedUntil = 0;
 
 async function startCamera() {
-  try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } }); }
+  try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); }
   catch (e) { say('ไม่พบกล้อง กรุณาตรวจสายกล้องแล้วเปิดโปรแกรมใหม่', 'bad'); }
 }
 var lastStatusText = '';
@@ -203,7 +203,8 @@ function drawRotated(v, c, w, h) {
 function frame() {
   const v = $('cam'); if (!v.videoWidth) return null;
   const c = document.createElement('canvas');
-  drawRotated(v, c, 640, Math.round(640 * v.videoHeight / v.videoWidth));
+  const w = Math.min(v.videoWidth, 960);
+  drawRotated(v, c, w, Math.round(w * v.videoHeight / v.videoWidth));
   return c.toDataURL('image/jpeg', 0.82).split(',')[1];
 }
 // Live view: a small preview frame for the admin page, sent from the kiosk so
@@ -445,7 +446,7 @@ async function boot() {
     if (!s.enabled) { $('closed').style.display = 'block'; return; }
   } catch (e) {}
   $('form').style.display = 'block';
-  try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } }); }
+  try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } }); }
   catch (e) { $('msg').textContent = 'ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้อง'; }
 }
 function takePhoto() {

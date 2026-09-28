@@ -98,7 +98,7 @@ export async function recordScan(input: RecordScanInput) {
   const deviceName = input.deviceName ?? null;
 
   // Second opinion: facial landmark geometry (eye/nose/mouth distances).
-  const geometryMin = settings?.geometry_min_score ?? 0.5;
+  const geometryMin = Math.max(0.55, settings?.geometry_min_score ?? 0.55);
   if (geometryScore !== null && geometryScore < geometryMin) {
     await supabaseAdmin.from("attendance_logs").insert({
       student_id: studentId,

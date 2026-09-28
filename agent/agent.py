@@ -443,7 +443,35 @@ GUIDE_RY = 0.52
 GUIDE_MARGIN = 1.25
 
 
-_confirm: dict = {"id": None, "t": 0.0, "count": 0}
+_confirm: dict[str, dict] = {}
+_confirm_lock = threading.Lock()
+
+
+def reset_confirmation(camera: str) -> None:
+    with _confirm_lock:
+        _confirm.pop(camera, None)
+
+
+def confirm_face(camera: str, student_id: str, query: np.ndarray) -> bool:
+    """Count matching observations independently for each physical camera."""
+    now_t = time.time()
+    with _confirm_lock:
+        previous = _confirm.get(camera, {})
+        prior_query = previous.get("query")
+        same_face = (
+            isinstance(prior_query, np.ndarray)
+            and prior_query.shape == query.shape
+            and float(prior_query @ query) >= 0.65
+        )
+        if previous.get("id") != student_id or not same_face or now_t - float(previous.get("t") or 0) > 3.0:
+            count = 1
+        else:
+            count = int(previous.get("count") or 0) + 1
+        if count >= 3:
+            _confirm.pop(camera, None)
+            return True
+        _confirm[camera] = {"id": student_id, "t": now_t, "count": count, "query": query.copy()}
+        return False
 
 
 def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float) -> bool:
@@ -923,7 +951,7 @@ def second_camera_loop() -> None:
         try:
             ok_jpg, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
             if ok_jpg:
-                result = run_scan(base64.b64encode(buf).decode(), None if direction == "auto" else direction)
+                result = run_scan(base64.b64encode(buf).decode(), None if direction == "auto" else direction, camera="secondary")
                 if result.get("result") == "ok":
                     time.sleep(float(result.get("next_delay_seconds") or 5))
         except Exception as exc:  # noqa: BLE001
@@ -1179,7 +1207,7 @@ def test_scan(req: ScanRequest):
     return run_scan(req.image, dry_run=True)
 
 
-def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
+def run_scan(image: str, direction: str | None = None, dry_run: bool = False, camera: str = "primary"):
     with lock:
         state["last_activity"] = time.time()
 
@@ -1188,6 +1216,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     with lock:
         state["camera_ok"] = arr is not None
     if arr is None:
+        reset_confirmation(camera)
         return {"result": "no_face", "message": ""}
     raw_frame = arr
 
@@ -1216,6 +1245,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     dets, kpss, arr = detect_adaptive(arr, det_min)
     strong = [i for i in range(dets.shape[0]) if float(dets[i, 4]) >= det_min]
     if not strong:
+        reset_confirmation(camera)
         _motion["visual"] = None
         return {"result": "no_face", "message": ""}
 
@@ -1227,6 +1257,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     # Only faces big enough to matter count as "people standing at the kiosk".
     big = [i for i in strong if areas[i] / frame_area >= max(min_coverage, 0.01)]
     if not big:
+        reset_confirmation(camera)
         return {
             "result": "no_face",
             "message": "กรุณาเข้าใกล้กล้องอีกนิด",
@@ -1244,11 +1275,13 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     present = [i for i in big if inside_guide(i)]
     if not present:
+        reset_confirmation(camera)
         return {
             "result": "no_face",
             "message": "กรุณาจัดใบหน้าให้อยู่ในกรอบ",
         }
     if len(present) > 1:
+        reset_confirmation(camera)
         visual_index = max(present, key=lambda i: areas[i])
         return {
             "result": "multiple_faces",
@@ -1264,6 +1297,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         if i == idx_main:
             continue
         if areas[i] >= areas[idx_main] * 0.6 and inside_guide_margin(dets, i, cx, cy, rx, ry):
+            reset_confirmation(camera)
             return {
                 "result": "multiple_faces",
                 "message": "มีคนอื่นอยู่ใกล้กรอบเกินไป กรุณาแสกนทีละคน",
@@ -1286,6 +1320,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     if settings.get("require_liveness") and not looks_like_a_real_person(
         cv2.resize(raw_frame, (arr.shape[1], arr.shape[0])), face
     ):
+        reset_confirmation(camera)
         return {
             "result": "denied",
             "message": "ตรวจพบว่าไม่ใช่บุคคลจริง",
@@ -1295,6 +1330,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         }
 
     if matrix.shape[0] == 0:
+        reset_confirmation(camera)
         return {
             "result": "denied",
             "message": "ยังไม่มีข้อมูลใบหน้าในระบบ",
@@ -1327,7 +1363,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     rejected = best_score < strict or raw_best < strict
 
     if rejected:
-        _confirm.update(id=None, t=0, count=0)
+        reset_confirmation(camera)
         snapshot = crop_face_jpeg(arr, face)
         failure = note_failed_scan(snapshot)
         if settings.get("visitor_mode"):
@@ -1353,7 +1389,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     # Two people scoring almost the same means the frame is not good enough to
     # tell them apart — ask for another scan instead of guessing.
     if best_score - runner_up < 0.12 and runner_up > 0:
-        _confirm.update(id=None, t=0, count=0)
+        reset_confirmation(camera)
         return {
             "result": "denied",
             "message": "ภาพไม่ชัดพอ กรุณามองกล้องตรงๆ อีกครั้ง",
@@ -1362,16 +1398,10 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             "face_detection": visual,
         }
 
-    # A single lucky frame must never unlock the door. Require three fresh,
-    # consecutive frames that all identify the same enrolled person.
-    now_t = time.time()
-    if _confirm.get("id") != student_id or now_t - float(_confirm.get("t") or 0) > 3.0:
-        _confirm.update(id=student_id, t=now_t, count=1)
-    else:
-        _confirm.update(t=now_t, count=int(_confirm.get("count") or 0) + 1)
-    if int(_confirm.get("count") or 0) < 3:
+    # A single lucky frame must never unlock the door. Confirm independently
+    # for each physical camera so two entrances cannot validate each other.
+    if not confirm_face(camera, student_id, query):
         return {"result": "no_face", "message": "กำลังยืนยันตัวตน...", "face_detection": visual}
-    _confirm.update(id=None, t=0, count=0)
 
     rows_of_student = [i for i, owner in enumerate(owners) if owner == student_id]
     confidence = float(max(scores[i] for i in rows_of_student))
@@ -1386,7 +1416,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     geometry_min = max(0.55, float(settings.get("geometry_min_score") or 0.55))
     if geometry_score is not None and geometry_score < geometry_min:
-        _confirm.update(id=None, t=0, count=0)
+        reset_confirmation(camera)
         return door_react({
             "result": "denied",
             "message": "สัดส่วนใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน",
