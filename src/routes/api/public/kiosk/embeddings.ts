@@ -11,7 +11,7 @@ const bodySchema = z.object({
     z.object({
       face_id: z.string().uuid(),
       embedding: z.array(z.number().finite()).length(512).optional(),
-      geometry: z.record(z.string(), z.number()).optional(),
+      geometry: z.record(z.string(), z.number().finite()).optional(),
       quality: z.number().optional(),
       error: z.string().optional(),
     }),
@@ -34,7 +34,9 @@ export const Route = createFileRoute("/api/public/kiosk/embeddings")({
 
         for (const item of parsed.data.results) {
           if (item.embedding && item.embedding.length > 0) {
-            await supabaseAdmin
+            const norm = Math.hypot(...item.embedding);
+            if (!Number.isFinite(norm) || norm < 0.8 || norm > 1.2) return jsonResponse({ error: "invalid embedding" }, 400);
+            const { error } = await supabaseAdmin
               .from("student_faces")
               .update({
                 embedding: item.embedding,
@@ -44,16 +46,21 @@ export const Route = createFileRoute("/api/public/kiosk/embeddings")({
                 error_message: null,
                 processed_at: new Date().toISOString(),
               })
-              .eq("id", item.face_id);
+              .eq("id", item.face_id)
+              .neq("source", "auto")
+              .in("status", ["pending", "ready"]);
+            if (error) return jsonResponse({ error: "embedding save failed" }, 503);
           } else {
-            await supabaseAdmin
+            const { error } = await supabaseAdmin
               .from("student_faces")
               .update({
                 status: "failed",
                 error_message: item.error ?? "ไม่พบใบหน้าในรูปนี้",
                 processed_at: new Date().toISOString(),
               })
-              .eq("id", item.face_id);
+              .eq("id", item.face_id)
+              .neq("source", "auto");
+            if (error) return jsonResponse({ error: "embedding save failed" }, 503);
           }
         }
 
