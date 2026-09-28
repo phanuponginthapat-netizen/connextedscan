@@ -16,7 +16,7 @@ const { syncAgent } = require("./updater.cjs");
 const CONFIG_PATH = path.join(app.getPath("userData"), "facegate-config.json");
 const UPDATE_DIR = path.join(app.getPath("userData"), "agent");
 const AGENT_LOG_PATH = path.join(app.getPath("userData"), "facegate-agent.log");
-const UPDATE_INTERVAL_MS = 15 * 60 * 1000;
+const UPDATE_INTERVAL_MS = 5 * 60 * 1000;
 const DEFAULT_CLOUD_URL =
   "https://connextedscan.lovable.app";
 
@@ -687,13 +687,22 @@ async function checkForUpdates({ initial = false } = {}) {
       currentAppVersion !== null && result.appVersion !== currentAppVersion;
     currentAppVersion = result.appVersion;
 
-    if (initial) return;
-
+    // On the very first check the engine was started from the old files, so a
+    // fresh download must restart it and reload the kiosk right away — not
+    // only from the second check onwards.
     if (result.changed) {
       console.log("[update] restarting scanning engine with the new version");
       startAgent();
     }
-    if ((versionChanged || result.changed) && kioskWindow) {
+    if ((versionChanged || result.changed) && kioskWindow && !kioskWindow.isDestroyed()) {
+      // Wait for the engine to answer before reloading, so the kiosk never
+      // flashes its loading screen mid-update.
+      if (result.changed) {
+        for (let i = 0; i < 20; i += 1) {
+          if (await probeAgentHealth()) break;
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+      }
       kioskWindow.reload();
     }
   } catch (err) {
