@@ -1,0 +1,1 @@
+ALTER TABLE public.settings ALTER COLUMN min_face_coverage SET DEFAULT 0.015;
