@@ -474,6 +474,11 @@ def confirm_face(camera: str, student_id: str, query: np.ndarray) -> bool:
         return False
 
 
+def confirmation_pending(camera: str) -> bool:
+    with _confirm_lock:
+        return camera in _confirm
+
+
 def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float) -> bool:
     fx = (float(dets[i, 0]) + float(dets[i, 2])) / 2.0
     fy = (float(dets[i, 1]) + float(dets[i, 3])) / 2.0
@@ -1114,12 +1119,12 @@ def health():
 
 
 
-_motion: dict[str, Any] = {"prev": None, "visual": None, "skips": 0}
+_motion: dict[str, dict[str, Any]] = {}
 
 _clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
 
 
-def scene_is_static(bgr: np.ndarray) -> bool:
+def scene_is_static(bgr: np.ndarray, camera: str) -> bool:
     """True when the frame looks the same as the previous one (nobody there).
 
     Detection + recognition are by far the heaviest part on a low-power CPU,
@@ -1127,21 +1132,27 @@ def scene_is_static(bgr: np.ndarray) -> bool:
     forced every few skipped frames so a person standing perfectly still (or a
     slow/dim camera with little frame-to-frame noise) is never missed.
     """
+    motion = _motion.setdefault(camera, {"prev": None, "visual": None, "skips": 0})
     small = cv2.resize(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY), (64, 48))
-    prev = _motion.get("prev")
-    _motion["prev"] = small
+    prev = motion.get("prev")
+    motion["prev"] = small
     if prev is None:
-        _motion["skips"] = 0
+        motion["skips"] = 0
         return False
     diff = float(np.mean(cv2.absdiff(prev, small)))
+    # Once a face has passed the first match, check every subsequent frame;
+    # a person standing still should not have to wait through skipped frames.
+    if confirmation_pending(camera):
+        motion["skips"] = 0
+        return False
     if diff >= 1.0:
-        _motion["skips"] = 0
+        motion["skips"] = 0
         return False
-    skips = int(_motion.get("skips") or 0) + 1
+    skips = int(motion.get("skips") or 0) + 1
     if skips >= 6:  # roughly once a second: re-check even a frozen scene
-        _motion["skips"] = 0
+        motion["skips"] = 0
         return False
-    _motion["skips"] = skips
+    motion["skips"] = skips
     return True
 
 
@@ -1234,11 +1245,11 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
     # children close to the lens. Keep intentionally customized values.
     min_coverage = 0.03 if abs(configured_coverage - 0.10) < 0.0001 else configured_coverage
 
-    if scene_is_static(arr):
+    if scene_is_static(arr, camera):
         return {
             "result": "no_face",
             "message": "",
-            "face_detection": _motion.get("visual"),
+            "face_detection": _motion.get(camera, {}).get("visual"),
         }
 
     # Detect only (cheap); the expensive embedding runs for one face at most.
@@ -1246,7 +1257,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
     strong = [i for i in range(dets.shape[0]) if float(dets[i, 4]) >= det_min]
     if not strong:
         reset_confirmation(camera)
-        _motion["visual"] = None
+        _motion[camera]["visual"] = None
         return {"result": "no_face", "message": ""}
 
     frame_h, frame_w = float(arr.shape[0]), float(arr.shape[1])
@@ -1307,7 +1318,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
 
     idx = present[0]
     visual = detection_payload(dets, kpss, idx, frame_w, frame_h)
-    _motion["visual"] = visual
+    _motion[camera]["visual"] = visual
     face = Face(
         bbox=dets[idx, :4],
         kps=kpss[idx],

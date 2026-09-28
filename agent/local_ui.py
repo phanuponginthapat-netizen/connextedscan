@@ -379,7 +379,7 @@ function clock() {
   $('date').textContent = now.toLocaleDateString('th-TH-u-ca-buddhist-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 loadBrand(); startCamera(); loadRecent(); loadStats(); clock();
-setInterval(tick, 900); setInterval(loadRecent, 15000); setInterval(loadStats, 60000);
+setInterval(tick, 150); setInterval(loadRecent, 15000); setInterval(loadStats, 60000);
 setInterval(applySaver, 5000);
 setInterval(clock, 1000); setInterval(loadBrand, 120000);
 </script>

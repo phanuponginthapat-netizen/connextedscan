@@ -656,10 +656,12 @@ function Kiosk() {
       if (stopped) return;
       if (!busyRef.current) void scanOnce();
       const last = lastDurationRef.current;
-      const wait = Math.min(2000, Math.max(500, last ? last * 0.5 : 900));
+       // Requests never overlap; keep the gap short so three matching frames
+       // can arrive promptly even on an older All-in-One PC.
+       const wait = last > 1200 ? 200 : 100;
       timer = setTimeout(tick, wait);
     };
-    timer = setTimeout(tick, 500);
+    timer = setTimeout(tick, 100);
     return () => {
       stopped = true;
       clearTimeout(timer);
