@@ -1149,7 +1149,7 @@ def scene_is_static(bgr: np.ndarray, camera: str) -> bool:
         motion["skips"] = 0
         return False
     skips = int(motion.get("skips") or 0) + 1
-    if skips >= 6:  # roughly once a second: re-check even a frozen scene
+    if skips >= 3:  # re-check still scenes promptly for someone entering quietly
         motion["skips"] = 0
         return False
     motion["skips"] = skips
