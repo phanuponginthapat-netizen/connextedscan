@@ -1,4 +1,5 @@
 ## Current request
+- [ ] Stop unregistered people from being accepted as enrolled people across installed and web scanners
 - [x] Add a polished portrait layout for online and standalone kiosk screens
 - [x] Add classroom attendance report dashboard with absent-name list to online and standalone systems
 - [x] Rename and improve the individual attendance report in online and standalone systems
