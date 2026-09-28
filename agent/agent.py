@@ -1397,7 +1397,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         with lock:
             person = state["students"].get(student_id) or {}
         name = person.get("full_name") or "ผู้ใช้งาน"
-        return door_react({
+        return {
             "result": "ok",
             "test": True,
             "student_id": student_id,
@@ -1407,7 +1407,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             "message": f"จำใบหน้าได้: {name} (ไม่บันทึกประวัติ)",
             "next_delay_seconds": 0,
             "face_detection": visual,
-        })
+        }
 
     payload = {
 
