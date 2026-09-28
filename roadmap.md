@@ -16,3 +16,4 @@
 - [x] Visitor self-registration via kiosk QR code (form + face photo), visitor scan valid same day only, visitor dashboard, excluded from school reports — online and standalone
 
 - [x] Add multi-file broadcast media, student/staff attendance breakdown, and larger portrait scan guidance
+- [x] All-in-One auto-refresh: apply downloaded updates immediately at startup and check every 5 minutes
