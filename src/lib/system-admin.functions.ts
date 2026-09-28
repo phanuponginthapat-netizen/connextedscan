@@ -89,7 +89,7 @@ export const systemHealth = createServerFn({ method: "POST" })
     const [devices, settings, lastScan, counts, alerts, notifications] = await Promise.all([
       supabase
         .from("devices")
-        .select("id, name, location, default_direction, is_active, last_seen_at, agent_version, platform, disk_free_mb, camera_ok, door_ok, health_note")
+        .select("id, name, location, default_direction, is_active, last_seen_at, agent_version, platform, disk_free_mb, battery_percent, battery_plugged, camera_ok, door_ok, health_note")
         .order("name"),
       supabase
         .from("settings")

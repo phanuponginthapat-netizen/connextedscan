@@ -547,7 +547,14 @@ def device_health() -> dict:
         info["door_ok"] = bool(door_state.get("connected")) if door_state.get("enabled") else True
     except Exception:
         info["door_ok"] = False
+    bat = power.battery()
+    if bat:
+        info["battery_percent"] = bat["percent"]
+        if bat.get("plugged") is not None:
+            info["battery_plugged"] = bat["plugged"]
     notes = []
+    if bat and bat["percent"] <= 20 and not bat.get("plugged"):
+        notes.append("แบตเตอรี่ใกล้หมด")
     if info.get("disk_free_mb") is not None and info["disk_free_mb"] < 1024:
         notes.append("พื้นที่ดิสก์เหลือน้อย")
     if info.get("camera_ok") is False:

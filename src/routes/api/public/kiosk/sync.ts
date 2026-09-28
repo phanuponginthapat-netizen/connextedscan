@@ -23,6 +23,8 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
         const health: {
           disk_free_mb?: number | null;
           camera_ok?: boolean | null;
+          battery_percent?: number | null;
+          battery_plugged?: boolean | null;
           door_ok?: boolean | null;
           health_note?: string | null;
         } = {};
@@ -33,6 +35,8 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             platform?: string;
             disk_free_mb?: number;
             camera_ok?: boolean;
+            battery_percent?: number;
+            battery_plugged?: boolean;
             door_ok?: boolean;
             health_note?: string;
           } | null;
@@ -42,6 +46,9 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
           if (typeof body?.disk_free_mb === "number")
             health.disk_free_mb = Math.max(0, Math.round(body.disk_free_mb));
           if (typeof body?.camera_ok === "boolean") health.camera_ok = body.camera_ok;
+          if (typeof body?.battery_percent === "number")
+            health.battery_percent = Math.max(0, Math.min(100, Math.round(body.battery_percent)));
+          if (typeof body?.battery_plugged === "boolean") health.battery_plugged = body.battery_plugged;
           if (typeof body?.door_ok === "boolean") health.door_ok = body.door_ok;
           if (typeof body?.health_note === "string")
             health.health_note = body.health_note.slice(0, 300);

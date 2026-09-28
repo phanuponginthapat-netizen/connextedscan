@@ -199,6 +199,7 @@ async function renderOverview(view) {
     <div class="card"><h3>สถานะเครื่องนี้</h3>
       <p class="sub">ระบบนี้ทำงานในเครื่องทั้งหมด ไม่ต้องต่ออินเทอร์เน็ต</p>
       <div class="kpi"><div><b>${(d.disk_free_mb/1024).toFixed(1)}</b><span>พื้นที่ว่าง (GB)</span></div>
+      <div><b>${d.battery ? d.battery.percent + '%' + (d.battery.plugged ? ' ⚡' : '') : 'ไม่มี'}</b><span>แบตเตอรี่${d.battery ? (d.battery.plugged ? ' (เสียบสาย)' : ' (ใช้แบต)') : ''}</span></div>
       <div><b>${d.db_size_mb}</b><span>ขนาดข้อมูล (MB)</span></div>
       <div><b>${s.is_workday ? 'วันทำการ' : 'วันหยุด'}</b><span>สถานะวันนี้</span></div></div></div>
     <div class="card"><h3>เริ่มต้นใช้งาน</h3><ol class="sub" style="line-height:1.9">
@@ -1068,6 +1069,7 @@ async function renderHealth(view) {
       <div><b>${agent ? agent.students : '-'}</b><span>รายชื่อในหน่วยความจำ</span></div>
       <div><b>${agent && agent.engine_ready ? 'พร้อม' : 'กำลังโหลด'}</b><span>ตัวจำใบหน้า</span></div>
       <div><b>${(d.disk_free_mb / 1024).toFixed(1)}</b><span>พื้นที่ว่าง (GB)</span></div>
+      <div><b>${d.battery ? d.battery.percent + '%' + (d.battery.plugged ? ' ⚡' : '') : 'ไม่มี'}</b><span>แบตเตอรี่${d.battery ? (d.battery.plugged ? ' (เสียบสาย)' : ' (ใช้แบต)') : ''}</span></div>
       <div><b>${d.db_size_mb}</b><span>ขนาดข้อมูล (MB)</span></div></div>
       <p class="sub">${agent && agent.door ? 'ประตู: ' + esc(JSON.stringify(agent.door)) : ''}</p></div>
     <div class="card"><h3>ล้างข้อมูลเก่า</h3>
