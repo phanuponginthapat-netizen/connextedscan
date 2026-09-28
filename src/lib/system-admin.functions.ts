@@ -87,10 +87,16 @@ export const systemHealth = createServerFn({ method: "POST" })
     const { supabase } = context;
 
     const [devices, settings, lastScan, counts, alerts, notifications] = await Promise.all([
-      supabase
-        .from("devices")
-        .select("id, name, location, default_direction, is_active, last_seen_at, agent_version, platform, disk_free_mb, battery_percent, battery_plugged, camera_ok, door_ok, health_note")
-        .order("name"),
+      (async () => {
+        const base = "id, name, location, default_direction, is_active, last_seen_at, agent_version, platform, disk_free_mb, camera_ok, door_ok, health_note";
+        const withBattery = await supabase
+          .from("devices")
+          .select(`${base}, battery_percent, battery_plugged`)
+          .order("name");
+        if (!withBattery.error) return withBattery;
+        console.warn("systemHealth: battery columns unavailable", withBattery.error.message);
+        return (await supabase.from("devices").select(base).order("name")) as unknown as typeof withBattery;
+      })(),
       supabase
         .from("settings")
         .select(
