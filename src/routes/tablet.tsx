@@ -232,7 +232,10 @@ function TabletScanner() {
                 : Number.POSITIVE_INFINITY;
               const count = previous && Date.now() - previous.at < 3500 && distance < 0.32 ? previous.count + 1 : 1;
               candidateRef.current = { descriptor: face.descriptor, count, at: Date.now() };
-              if (count < 3) return;
+              if (count < 3) {
+                timer = window.setTimeout(() => void loop(), 400);
+                return;
+              }
               candidateRef.current = null;
               const res = await fetch("/api/public/kiosk/web-scan", {
                 method: "POST",
