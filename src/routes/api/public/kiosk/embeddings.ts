@@ -10,7 +10,7 @@ const bodySchema = z.object({
   results: z.array(
     z.object({
       face_id: z.string().uuid(),
-      embedding: z.array(z.number()).min(64).max(2048).optional(),
+      embedding: z.array(z.number().finite()).length(512).optional(),
       geometry: z.record(z.string(), z.number()).optional(),
       quality: z.number().optional(),
       error: z.string().optional(),

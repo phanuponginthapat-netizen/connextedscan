@@ -612,12 +612,13 @@ def process_pending(pending: list[dict]) -> None:
         except Exception as exc:  # noqa: BLE001
             results.append({"face_id": item["id"], "error": str(exc)[:200]})
 
-    requests.post(
+    upload = requests.post(
         f"{CLOUD_URL}/api/public/kiosk/embeddings",
         headers=HEADERS,
         json={"results": results},
         timeout=60,
     )
+    upload.raise_for_status()
 
     # Make the new faces usable straight away instead of waiting for the next
     # sync round trip: a visitor who just registered can scan immediately.
