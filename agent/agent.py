@@ -1206,7 +1206,6 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     min_coverage = 0.03 if abs(configured_coverage - 0.10) < 0.0001 else configured_coverage
 
     if scene_is_static(arr):
-        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "no_face",
             "message": "",
@@ -1370,13 +1369,19 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             "face_detection": visual,
         }
 
-    # A single lucky frame must never unlock the door. Require three fresh,
-    # consecutive frames that all identify the same enrolled person.
+    # A single lucky frame must never unlock the door. Require three fresh
+    # observations of the same person, not just three matching account IDs.
     now_t = time.time()
-    if _confirm.get("id") != student_id or now_t - float(_confirm.get("t") or 0) > 3.0:
-        _confirm.update(id=student_id, t=now_t, count=1)
+    previous_query = _confirm.get("query")
+    same_face = (
+        isinstance(previous_query, np.ndarray)
+        and previous_query.shape == query.shape
+        and float(previous_query @ query) >= 0.65
+    )
+    if _confirm.get("id") != student_id or not same_face or now_t - float(_confirm.get("t") or 0) > 3.0:
+        _confirm.update(id=student_id, t=now_t, count=1, query=query.copy())
     else:
-        _confirm.update(t=now_t, count=int(_confirm.get("count") or 0) + 1)
+        _confirm.update(t=now_t, count=int(_confirm.get("count") or 0) + 1, query=query.copy())
     if int(_confirm.get("count") or 0) < 3:
         return {"result": "no_face", "message": "กำลังยืนยันตัวตน...", "face_detection": visual}
     _confirm.update(id=None, t=0, count=0)
