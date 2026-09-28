@@ -443,6 +443,9 @@ GUIDE_RY = 0.52
 GUIDE_MARGIN = 1.25
 
 
+_confirm: dict = {"id": None, "t": 0.0}
+
+
 def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float) -> bool:
     fx = (float(dets[i, 0]) + float(dets[i, 2])) / 2.0
     fy = (float(dets[i, 1]) + float(dets[i, 3])) / 2.0
@@ -1317,7 +1320,25 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     student_id, best_score = ranked[0]
     runner_up = ranked[1][1] if len(ranked) > 1 else -1.0
 
-    if best_score < threshold:
+    # Strict gate: never accept below a safe ArcFace floor even if the admin
+    # lowered the setting, and the raw embedding (not geometry) must agree.
+    strict = max(threshold, 0.50)
+    raw_best = max(
+        (float(scores[i]) for i, o in enumerate(owners) if o == student_id), default=-1.0
+    )
+    rejected = best_score < strict or raw_best < strict
+    if not rejected:
+        # Require two consecutive frames agreeing on the same person.
+        now_t = time.time()
+        prev = _confirm.get("id")
+        if prev != student_id or now_t - float(_confirm.get("t") or 0) > 2.5:
+            _confirm.update(id=student_id, t=now_t)
+            return {"result": "no_face", "message": "กำลังยืนยันตัวตน...", "face_detection": visual}
+        _confirm.update(id=None, t=0)
+    else:
+        _confirm.update(id=None, t=0)
+
+    if rejected:
         snapshot = crop_face_jpeg(arr, face)
         failure = note_failed_scan(snapshot)
         if settings.get("visitor_mode"):
@@ -1342,7 +1363,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     # Two people scoring almost the same means the frame is not good enough to
     # tell them apart — ask for another scan instead of guessing.
-    if best_score - runner_up < 0.04 and runner_up > 0:
+    if best_score - runner_up < 0.08 and runner_up > 0:
         return {
             "result": "denied",
             "message": "ภาพไม่ชัดพอ กรุณามองกล้องตรงๆ อีกครั้ง",
