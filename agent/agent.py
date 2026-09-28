@@ -234,7 +234,7 @@ def rebuild_matrix_locked() -> None:
     rows, owners, geoms = [], [], []
     for face in state["faces"].values():
         vec = np.array(face.get("embedding") or [], dtype=np.float32)
-        if vec.size:
+        if vec.size == 512 and np.all(np.isfinite(vec)) and np.linalg.norm(vec) > 0 and face.get("student_id") in state["students"]:
             rows.append(normalise(vec))
             owners.append(face["student_id"])
             geoms.append(face.get("geometry") or None)
@@ -261,7 +261,7 @@ def load_cache() -> None:
     students = read_json(STUDENTS_FILE, []) or []
     settings = read_json(SETTINGS_FILE, {}) or {}
     with lock:
-        state["faces"] = {k: v for k, v in faces.items() if isinstance(v, dict)}
+        state["faces"] = {k: v for k, v in faces.items() if isinstance(v, dict) and v.get("source") != "auto"}
         state["students"] = {s["id"]: s for s in students if isinstance(s, dict)}
         state["settings"] = settings
         rebuild_matrix_locked()
@@ -454,12 +454,14 @@ def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float
 
 
 def embed_image(bgr: np.ndarray):
-    faces = face_app.get(bgr)
-    if not faces:
+    # Never silently enroll the largest person in a group photo as somebody else.
+    with lock:
+        det_min = float(state["settings"].get("detector_min_score") or 0.5)
+    dets, kpss = face_app.detect(bgr, det_thresh=max(0.5, det_min))
+    if dets.shape[0] != 1:
         return None
-    # Largest face wins (the person standing at the kiosk).
-    face = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
-    return face
+    return Face(bbox=dets[0, :4], kps=kpss[0], det_score=float(dets[0, 4]),
+                normed_embedding=face_app.embed(bgr, kpss[0]))
 
 
 def laplacian_sharpness(bgr: np.ndarray) -> float:
@@ -554,6 +556,7 @@ def sync_once() -> None:
                 "student_id": item["student_id"],
                 "embedding": item["embedding"],
                 "geometry": item.get("geometry") or None,
+                "source": item.get("source") or "upload",
                 "version": item.get("version") or "",
             }
         for face_id in removed:
@@ -609,12 +612,13 @@ def process_pending(pending: list[dict]) -> None:
         except Exception as exc:  # noqa: BLE001
             results.append({"face_id": item["id"], "error": str(exc)[:200]})
 
-    requests.post(
+    upload = requests.post(
         f"{CLOUD_URL}/api/public/kiosk/embeddings",
         headers=HEADERS,
         json={"results": results},
         timeout=60,
     )
+    upload.raise_for_status()
 
     # Make the new faces usable straight away instead of waiting for the next
     # sync round trip: a visitor who just registered can scan immediately.
@@ -631,6 +635,7 @@ def process_pending(pending: list[dict]) -> None:
                 "student_id": student_id,
                 "embedding": res["embedding"],
                 "geometry": res.get("geometry"),
+                "source": next((item.get("source") or "upload" for item in pending if item["id"] == res["face_id"]), "upload"),
                 "version": datetime.now(timezone.utc).isoformat(),
             }
             applied += 1
@@ -1184,6 +1189,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         state["camera_ok"] = arr is not None
     if arr is None:
         return {"result": "no_face", "message": ""}
+    raw_frame = arr
 
     with lock:
         matrix = state["matrix"]
@@ -1272,7 +1278,11 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         normed_embedding=face_app.embed(arr, kpss[idx]),
     )
 
-    if settings.get("require_liveness") and not looks_like_a_real_person(arr, face):
+    # Anti-spoof must inspect the unenhanced camera frame. CLAHE can make a
+    # replayed screen/photo appear artificially sharp and colourful.
+    if settings.get("require_liveness") and not looks_like_a_real_person(
+        cv2.resize(raw_frame, (arr.shape[1], arr.shape[0])), face
+    ):
         return {
             "result": "denied",
             "message": "ตรวจพบว่าไม่ใช่บุคคลจริง",
@@ -1292,27 +1302,12 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     query = normalise(face.normed_embedding)
     live_geometry = geometry_features(face)
-    geo_weight = float(settings.get("geometry_weight") or 0.0)
-
     scores = matrix @ query
-    combined = scores.astype(np.float32, copy=True)
-    geo_per_row: list[float | None] = [None] * len(owners)
-
-    # Geometry is only worth computing for the few rows that already look close
-    # to the live face — comparing every photo wastes CPU on the kiosk PC.
-    if live_geometry and geo_weight > 0:
-        top = np.argsort(scores)[::-1][: min(len(owners), 30)]
-        for i in top:
-            sim = geometry_similarity(live_geometry, geoms[int(i)])
-            geo_per_row[int(i)] = sim
-            if sim is not None:
-                combined[int(i)] = (1.0 - geo_weight) * scores[int(i)] + geo_weight * sim
-
-    # Decide per person, not per photo: a student with several good photos
-    # should beat a stranger who happens to match one odd-angle photo.
+    # Identity selection must use ArcFace alone. Geometry is a secondary veto,
+    # never a way to promote a weak embedding into another person's identity.
     per_student: dict[str, float] = {}
     for i, owner in enumerate(owners):
-        value = float(combined[i])
+        value = float(scores[i])
         if value > per_student.get(owner, -2.0):
             per_student[owner] = value
 
@@ -1402,7 +1397,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         with lock:
             person = state["students"].get(student_id) or {}
         name = person.get("full_name") or "ผู้ใช้งาน"
-        return door_react({
+        return {
             "result": "ok",
             "test": True,
             "student_id": student_id,
@@ -1412,7 +1407,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             "message": f"จำใบหน้าได้: {name} (ไม่บันทึกประวัติ)",
             "next_delay_seconds": 0,
             "face_detection": visual,
-        })
+        }
 
     payload = {
 
@@ -1447,18 +1442,16 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             if attempt == 0:
                 time.sleep(0.6)
 
-    # Offline: keep the scan on disk and retry in the background so the
-    # kiosk can still greet the person straight away.
-    print(f"[agent] upload failed, queued offline: {last_error}")
-    outbox_append(payload)
+    # Without central verification the door must stay closed. Never queue an
+    # attendance record that might become a false success after reconnection.
+    print(f"[agent] verification unavailable, scan denied: {last_error}")
     with lock:
-        person = state["students"].get(student_id) or {}
-    name = person.get("full_name") or "ผู้ใช้งาน"
+        state["last_upload_error"] = str(last_error)[:200]
     return door_react({
-        "result": "ok",
+        "result": "verification_unavailable",
         "offline": True,
-        "message": f"บันทึกเวลาแบบออฟไลน์ให้ {name} แล้ว",
-        "speak": f"สแกนสำเร็จ {name}",
+        "message": "ตรวจสอบกับระบบกลางไม่ได้ ประตูยังไม่เปิด กรุณาติดต่อเจ้าหน้าที่",
+        "speak": "ระบบกลางไม่พร้อม กรุณาติดต่อเจ้าหน้าที่",
         "next_delay_seconds": delay,
         "face_detection": visual,
     })

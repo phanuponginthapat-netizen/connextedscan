@@ -18,6 +18,7 @@ import base64
 import datetime as dt
 import io
 import json
+import math
 import os
 import secrets
 import shutil
@@ -223,6 +224,7 @@ async def kiosk_sync(request: Request, x_device_key: str | None = Header(None)):
             "student_id": face["student_id"],
             "embedding": face["embedding"],
             "geometry": face["geometry"],
+            "source": face["source"],
             "version": version,
         })
 
@@ -232,7 +234,7 @@ async def kiosk_sync(request: Request, x_device_key: str | None = Header(None)):
     pending_rows = db.query(
         "SELECT f.id, f.student_id, f.image_path FROM student_faces f "
         "JOIN students s ON s.id = f.student_id "
-        "WHERE s.is_active = 1 AND f.embedding IS NULL"
+        "WHERE s.is_active = 1 AND f.embedding IS NULL AND f.source <> 'auto' AND f.status IN ('pending', 'ready')"
     )
     pending = [
         {"id": r["id"], "student_id": r["student_id"], "url": media_url(r["image_path"])}
@@ -302,6 +304,33 @@ async def kiosk_attendance(request: Request, x_device_key: str | None = Header(N
             "speak": settings.get("voice_denied_text"),
             "next_delay_seconds": delay,
         }
+
+    # Re-verify on the hub, not just on the scanning PC. A LAN device key is
+    # permission to submit a scan, never proof of the claimed identity.
+    submitted = body.get("embedding")
+    if (not isinstance(submitted, list) or len(submitted) != 512
+            or any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in submitted)):
+        raise HTTPException(status_code=400, detail="ข้อมูลใบหน้าที่สแกนไม่ถูกต้อง")
+    query_norm = math.sqrt(sum(v * v for v in submitted))
+    verified_score = -1.0
+    other_score = -1.0
+    if query_norm > 0:
+        for enrolled in db.list_ready_faces():
+            reference = enrolled["embedding"]
+            if len(reference) != 512 or any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in reference):
+                continue
+            ref_norm = math.sqrt(sum(v * v for v in reference))
+            if ref_norm > 0:
+                score = sum(a * b for a, b in zip(submitted, reference)) / (query_norm * ref_norm)
+                if enrolled["student_id"] == student_id:
+                    verified_score = max(verified_score, score)
+                else:
+                    other_score = max(other_score, score)
+    threshold = max(float(settings.get("match_threshold") or 0.58), 0.58)
+    if verified_score < threshold or (other_score > 0 and verified_score - other_score < 0.12):
+        return {"result": "denied", "message": "ใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน กรุณาติดต่อเจ้าหน้าที่",
+                "next_delay_seconds": delay}
+    confidence = verified_score
 
     weekday = rules.bangkok_weekday()
     minutes = rules.bangkok_minutes()

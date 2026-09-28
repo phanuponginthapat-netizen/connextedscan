@@ -74,6 +74,7 @@ function TabletScanner() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const busyRef = useRef(false);
   const stoppedRef = useRef(false);
+  const candidateRef = useRef<{ descriptor: number[]; count: number; at: number } | null>(null);
 
   const [deviceKey, setDeviceKey] = useState("");
   const [direction, setDirection] = useState<"auto" | "in" | "out">("auto");
@@ -209,9 +210,11 @@ function TabletScanner() {
           const { measureSingleFace } = await import("@/lib/face-web");
           const outcome = await measureSingleFace(video);
           if (outcome.status === "no_face") {
+            candidateRef.current = null;
             setGuide("no_face");
             setLive(null);
           } else if (outcome.status === "multiple_faces") {
+            candidateRef.current = null;
             setGuide("multiple_faces");
             setLive(null);
           } else {
@@ -219,9 +222,21 @@ function TabletScanner() {
             setLive({ box: face.box, landmarks: face.landmarks, frame: face.frame, score: face.score });
             // Too far away: keep guiding instead of scanning a blurry face.
             if (face.coverage < 0.03) {
+              candidateRef.current = null;
               setGuide("no_face");
             } else {
               setGuide("scanning");
+              const previous = candidateRef.current;
+              const distance = previous
+                ? Math.hypot(...face.descriptor.map((value, index) => value - (previous.descriptor[index] ?? 0)))
+                : Number.POSITIVE_INFINITY;
+              const count = previous && Date.now() - previous.at < 3500 && distance < 0.32 ? previous.count + 1 : 1;
+              candidateRef.current = { descriptor: face.descriptor, count, at: Date.now() };
+              if (count < 3) {
+                timer = window.setTimeout(() => void loop(), 400);
+                return;
+              }
+              candidateRef.current = null;
               const res = await fetch("/api/public/kiosk/web-scan", {
                 method: "POST",
                 headers: { "content-type": "application/json", "x-device-key": deviceKey },

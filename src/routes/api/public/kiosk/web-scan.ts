@@ -39,11 +39,13 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { recordScan } = await import("@/lib/kiosk-attendance.server");
 
-        const { data: settings } = await supabaseAdmin
+        const { data: settings, error: settingsError } = await supabaseAdmin
           .from("settings")
           .select("allow_web_scan, web_match_threshold, next_person_delay_seconds, voice_denied_text")
           .eq("id", true)
           .maybeSingle();
+
+        if (settingsError) return jsonResponse({ error: "verification unavailable" }, 503);
 
         if (settings && settings.allow_web_scan === false) {
           return jsonResponse({
@@ -55,30 +57,31 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
 
         const threshold = Number(settings?.web_match_threshold ?? 0.42);
 
-        const { data: faces } = await supabaseAdmin
+        const { data: faces, error: facesError } = await supabaseAdmin
           .from("student_faces")
-          .select("student_id, web_embedding, source")
+          .select("student_id, web_embedding, source, students!inner(is_active)")
+          .eq("status", "ready")
+          .eq("students.is_active", true)
           .not("web_embedding", "is", null)
           .neq("source", "auto")
-          .limit(5000);
+          .limit(1000);
+
+        // A truncated gallery could make a stranger look unambiguous. Fail closed.
+        if (facesError || (faces?.length ?? 0) >= 1000) return jsonResponse({ error: "verification unavailable" }, 503);
 
         const query = parsed.data.descriptor;
-        let bestId: string | null = null;
-        let best = Number.POSITIVE_INFINITY;
-        let second = Number.POSITIVE_INFINITY;
+        const perPerson = new Map<string, number>();
 
         for (const face of faces ?? []) {
           const emb = face.web_embedding as number[] | null;
-          if (!emb || emb.length !== query.length) continue;
+          if (!emb || emb.length !== query.length || emb.some((v) => !Number.isFinite(v))) continue;
           const d = distance(query, emb);
-          if (d < best) {
-            if (face.student_id !== bestId) second = best;
-            best = d;
-            bestId = face.student_id;
-          } else if (d < second && face.student_id !== bestId) {
-            second = d;
-          }
+          perPerson.set(face.student_id, Math.min(d, perPerson.get(face.student_id) ?? Number.POSITIVE_INFINITY));
         }
+
+        const ranked = [...perPerson.entries()].sort((a, b) => a[1] - b[1]);
+        const [bestId, best] = ranked[0] ?? [null, Number.POSITIVE_INFINITY];
+        const second = ranked[1]?.[1] ?? Number.POSITIVE_INFINITY;
 
         // Strict: cap at 0.32 even if the setting is looser, and require a clear
         // gap to the next person so look-alikes are not confused.

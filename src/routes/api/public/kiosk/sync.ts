@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             .eq("id", device.id);
         }
 
-        const [{ data: settings }, { data: students }, { data: faces }] = await Promise.all([
+        const [{ data: settings, error: settingsError }, { data: students, error: studentsError }, { data: faces, error: facesError }] = await Promise.all([
           supabaseAdmin.from("settings").select("*").eq("id", true).maybeSingle(),
           supabaseAdmin
             .from("students")
@@ -75,16 +75,20 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             .select("id, student_id, image_path, status, embedding, geometry, processed_at, created_at, source")
             .in("status", ["pending", "ready"]),
         ]);
+        if (settingsError || studentsError || facesError) {
+          return jsonResponse({ error: "sync unavailable" }, 503);
+        }
 
         const versionOf = (f: { processed_at: string | null; created_at: string }) =>
           f.processed_at ?? f.created_at;
 
         // A photo still needs local ArcFace work whenever it has no ArcFace
         // embedding yet, even if the browser already measured it (status ready).
-        const pending = (faces ?? []).filter((f) => !f.embedding);
+        const activeIds = new Set((students ?? []).map((student) => student.id));
+        const pending = (faces ?? []).filter((f) => activeIds.has(f.student_id) && f.source !== "auto" && !f.embedding);
         // Never identify people from automatically learned scan snapshots.
         // A previous false positive could otherwise poison future matches.
-        const readyAll = (faces ?? []).filter((f) => f.embedding && f.source !== "auto");
+        const readyAll = (faces ?? []).filter((f) => activeIds.has(f.student_id) && f.status === "ready" && f.embedding && f.source !== "auto");
         const ready = readyAll
           .filter((f) => !incremental || known[f.id] !== versionOf(f))
           .map((f) => ({
@@ -92,6 +96,7 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             student_id: f.student_id,
             embedding: f.embedding,
             geometry: f.geometry ?? null,
+            source: f.source,
             version: versionOf(f),
           }));
 
