@@ -239,6 +239,15 @@ function HealthPage() {
                       )}
                     </TableCell>
                     <TableCell className="space-x-1">
+                      {d.battery_percent != null ? (
+                        <Badge
+                          variant={
+                            d.battery_percent <= 20 && !d.battery_plugged ? "destructive" : "outline"
+                          }
+                        >
+                          แบต {d.battery_percent}%{d.battery_plugged ? " ⚡ชาร์จ" : d.battery_plugged === false ? " ใช้แบต" : ""}
+                        </Badge>
+                      ) : null}
                       <Badge variant={d.camera_ok === false ? "destructive" : "outline"}>
                         กล้อง {d.camera_ok === false ? "ผิดปกติ" : d.camera_ok ? "ปกติ" : "—"}
                       </Badge>

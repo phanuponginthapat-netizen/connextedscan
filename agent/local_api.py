@@ -1444,7 +1444,13 @@ def overview(x_local_token: str | None = Header(None)):
     stats = today_stats()
     faces = db.one("SELECT COUNT(*) AS n FROM student_faces WHERE embedding IS NOT NULL")
     total, used, free = shutil.disk_usage(db.DATA_DIR)
+    try:
+        import power as _power
+        bat = _power.battery()
+    except Exception:  # noqa: BLE001
+        bat = None
     return {
+        "battery": bat,
         "stats": stats,
         "faces": (faces or {}).get("n", 0),
         "data_dir": db.DATA_DIR,

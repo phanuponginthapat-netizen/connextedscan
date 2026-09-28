@@ -163,6 +163,8 @@ export type Database = {
         Row: {
           agent_version: string | null
           api_key: string
+          battery_percent: number | null
+          battery_plugged: boolean | null
           camera_ok: boolean | null
           created_at: string
           default_direction: string
@@ -179,6 +181,8 @@ export type Database = {
         Insert: {
           agent_version?: string | null
           api_key: string
+          battery_percent?: number | null
+          battery_plugged?: boolean | null
           camera_ok?: boolean | null
           created_at?: string
           default_direction?: string
@@ -195,6 +199,8 @@ export type Database = {
         Update: {
           agent_version?: string | null
           api_key?: string
+          battery_percent?: number | null
+          battery_plugged?: boolean | null
           camera_ok?: boolean | null
           created_at?: string
           default_direction?: string

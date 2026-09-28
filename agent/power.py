@@ -224,3 +224,56 @@ def status() -> dict:
             "pending": dict(_state["pending"]) if isinstance(_state.get("pending"), dict) else None,
             "platform": platform.system(),
         }
+
+
+def battery() -> dict | None:
+    """Built-in battery level. None when the machine has no battery."""
+    try:
+        if IS_WINDOWS:
+            import ctypes
+
+            class _SPS(ctypes.Structure):
+                _fields_ = [
+                    ("ACLineStatus", ctypes.c_ubyte),
+                    ("BatteryFlag", ctypes.c_ubyte),
+                    ("BatteryLifePercent", ctypes.c_ubyte),
+                    ("SystemStatusFlag", ctypes.c_ubyte),
+                    ("BatteryLifeTime", ctypes.c_ulong),
+                    ("BatteryFullLifeTime", ctypes.c_ulong),
+                ]
+
+            sps = _SPS()
+            if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps)):
+                return None
+            if sps.BatteryFlag == 128 or sps.BatteryLifePercent == 255:
+                return None
+            return {"percent": int(sps.BatteryLifePercent), "plugged": sps.ACLineStatus == 1}
+        base = "/sys/class/power_supply"
+        if not os.path.isdir(base):
+            return None
+        percent = None
+        plugged = None
+        for name in os.listdir(base):
+            path = os.path.join(base, name)
+            try:
+                with open(os.path.join(path, "type"), encoding="utf-8") as f:
+                    kind = f.read().strip()
+            except Exception:  # noqa: BLE001
+                continue
+            if kind == "Battery" and percent is None:
+                try:
+                    with open(os.path.join(path, "capacity"), encoding="utf-8") as f:
+                        percent = int(f.read().strip())
+                except Exception:  # noqa: BLE001
+                    pass
+            elif kind == "Mains":
+                try:
+                    with open(os.path.join(path, "online"), encoding="utf-8") as f:
+                        plugged = f.read().strip() == "1"
+                except Exception:  # noqa: BLE001
+                    pass
+        if percent is None:
+            return None
+        return {"percent": max(0, min(100, percent)), "plugged": bool(plugged) if plugged is not None else None}
+    except Exception:  # noqa: BLE001
+        return None
