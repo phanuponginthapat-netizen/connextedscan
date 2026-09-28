@@ -673,7 +673,7 @@ function openSettings() {
  * page. New agent code restarts the background engine; a new web version
  * simply reloads the kiosk window.
  */
-async function checkForUpdates({ initial = false } = {}) {
+async function checkForUpdates() {
   if (STANDALONE) return; // offline install: nothing to fetch
   const cfg = loadConfig();
   const cloudUrl = (cfg.cloudUrl || DEFAULT_CLOUD_URL).replace(/\/$/, "");
