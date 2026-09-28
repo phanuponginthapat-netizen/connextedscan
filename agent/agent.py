@@ -261,7 +261,7 @@ def load_cache() -> None:
     students = read_json(STUDENTS_FILE, []) or []
     settings = read_json(SETTINGS_FILE, {}) or {}
     with lock:
-        state["faces"] = {k: v for k, v in faces.items() if isinstance(v, dict)}
+        state["faces"] = {k: v for k, v in faces.items() if isinstance(v, dict) and v.get("source") != "auto"}
         state["students"] = {s["id"]: s for s in students if isinstance(s, dict)}
         state["settings"] = settings
         rebuild_matrix_locked()
@@ -554,6 +554,7 @@ def sync_once() -> None:
                 "student_id": item["student_id"],
                 "embedding": item["embedding"],
                 "geometry": item.get("geometry") or None,
+                "source": item.get("source") or "upload",
                 "version": item.get("version") or "",
             }
         for face_id in removed:
@@ -1292,22 +1293,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     query = normalise(face.normed_embedding)
     live_geometry = geometry_features(face)
-    geo_weight = float(settings.get("geometry_weight") or 0.0)
-
     scores = matrix @ query
-    combined = scores.astype(np.float32, copy=True)
-    geo_per_row: list[float | None] = [None] * len(owners)
-
-    # Geometry is only worth computing for the few rows that already look close
-    # to the live face — comparing every photo wastes CPU on the kiosk PC.
-    if live_geometry and geo_weight > 0:
-        top = np.argsort(scores)[::-1][: min(len(owners), 30)]
-        for i in top:
-            sim = geometry_similarity(live_geometry, geoms[int(i)])
-            geo_per_row[int(i)] = sim
-            if sim is not None:
-                combined[int(i)] = (1.0 - geo_weight) * scores[int(i)] + geo_weight * sim
-
     # Identity selection must use ArcFace alone. Geometry is a secondary veto,
     # never a way to promote a weak embedding into another person's identity.
     per_student: dict[str, float] = {}
