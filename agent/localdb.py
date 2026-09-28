@@ -271,6 +271,7 @@ CREATE TABLE IF NOT EXISTS broadcast_media (
   sort_order INTEGER NOT NULL DEFAULT 0,
   duration_seconds INTEGER NOT NULL DEFAULT 10,
   is_active INTEGER NOT NULL DEFAULT 1,
+  volume INTEGER NOT NULL DEFAULT 30,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS devices (
@@ -322,6 +323,10 @@ def connect() -> sqlite3.Connection:
                     _conn.execute(f"ALTER TABLE {table} ADD COLUMN device_id TEXT")
                 if "device_name" not in cols:
                     _conn.execute(f"ALTER TABLE {table} ADD COLUMN device_name TEXT")
+            # Broadcast media: per-video playback volume (0-100).
+            bcols = {row[1] for row in _conn.execute("PRAGMA table_info(broadcast_media)").fetchall()}
+            if "volume" not in bcols:
+                _conn.execute("ALTER TABLE broadcast_media ADD COLUMN volume INTEGER NOT NULL DEFAULT 30")
             _conn.commit()
         return _conn
 

@@ -46,7 +46,7 @@ export const Route = createFileRoute("/api/public/kiosk/recent")({
 
         const { data: mediaRows } = await supabaseAdmin
           .from("broadcast_media")
-          .select("id, storage_path, title, media_type, duration_seconds")
+          .select("id, storage_path, title, media_type, duration_seconds, volume")
           .eq("is_active", true)
           .order("sort_order")
           .order("created_at");
@@ -57,6 +57,7 @@ export const Route = createFileRoute("/api/public/kiosk/recent")({
             title: item.title,
             media_type: item.media_type,
             duration_seconds: item.duration_seconds,
+            volume: Math.min(Math.max(item.volume ?? 30, 0), 100),
             url: await signedUrl(mediaStorage, item.storage_path),
           })),
         );

@@ -658,7 +658,7 @@ def kiosk_recent():
             "snapshot_url": media_url(row.get("snapshot_path")),
         })
     media_items = db.query(
-        "SELECT id, file_path, title, media_type, duration_seconds FROM broadcast_media"
+        "SELECT id, file_path, title, media_type, duration_seconds, volume FROM broadcast_media"
         " WHERE is_active = 1 ORDER BY sort_order, created_at"
     )
     broadcast_media = [{**item, "url": media_url(item.pop("file_path"))} for item in media_items]
