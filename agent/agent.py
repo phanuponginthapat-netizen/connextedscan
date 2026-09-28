@@ -1277,7 +1277,11 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         normed_embedding=face_app.embed(arr, kpss[idx]),
     )
 
-    if settings.get("require_liveness") and not looks_like_a_real_person(arr, face):
+    # Anti-spoof must inspect the unenhanced camera frame. CLAHE can make a
+    # replayed screen/photo appear artificially sharp and colourful.
+    if settings.get("require_liveness") and not looks_like_a_real_person(
+        cv2.resize(raw_frame, (arr.shape[1], arr.shape[0])), face
+    ):
         return {
             "result": "denied",
             "message": "ตรวจพบว่าไม่ใช่บุคคลจริง",
