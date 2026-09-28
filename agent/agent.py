@@ -1189,6 +1189,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         state["camera_ok"] = arr is not None
     if arr is None:
         return {"result": "no_face", "message": ""}
+    raw_frame = arr
 
     with lock:
         matrix = state["matrix"]
