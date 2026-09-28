@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
           .eq("students.is_active", true)
           .not("web_embedding", "is", null)
           .neq("source", "auto")
-          .limit(5001);
+          .limit(1000);
 
         // A truncated gallery could make a stranger look unambiguous. Fail closed.
         if (facesError || (faces?.length ?? 0) >= 1000) return jsonResponse({ error: "verification unavailable" }, 503);

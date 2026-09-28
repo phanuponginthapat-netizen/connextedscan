@@ -635,6 +635,7 @@ def process_pending(pending: list[dict]) -> None:
                 "student_id": student_id,
                 "embedding": res["embedding"],
                 "geometry": res.get("geometry"),
+                "source": next((item.get("source") or "upload" for item in pending if item["id"] == res["face_id"]), "upload"),
                 "version": datetime.now(timezone.utc).isoformat(),
             }
             applied += 1
