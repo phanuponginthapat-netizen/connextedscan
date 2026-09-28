@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             .eq("id", device.id);
         }
 
-        const [{ data: settings }, { data: students }, { data: faces }] = await Promise.all([
+        const [{ data: settings, error: settingsError }, { data: students, error: studentsError }, { data: faces, error: facesError }] = await Promise.all([
           supabaseAdmin.from("settings").select("*").eq("id", true).maybeSingle(),
           supabaseAdmin
             .from("students")
@@ -75,6 +75,9 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             .select("id, student_id, image_path, status, embedding, geometry, processed_at, created_at, source")
             .in("status", ["pending", "ready"]),
         ]);
+        if (settingsError || studentsError || facesError) {
+          return jsonResponse({ error: "sync unavailable" }, 503);
+        }
 
         const versionOf = (f: { processed_at: string | null; created_at: string }) =>
           f.processed_at ?? f.created_at;

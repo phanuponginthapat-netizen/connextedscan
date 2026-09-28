@@ -251,7 +251,7 @@ export async function recordScan(input: RecordScanInput) {
   const late = settings ? isLate(settings, now, direction) : false;
   const earlyLeave = settings ? isEarlyLeave(settings, now, direction) : false;
 
-  const { data: inserted } = await supabaseAdmin
+  const { data: inserted, error: insertError } = await supabaseAdmin
     .from("attendance_logs")
     .insert({
       student_id: studentId,
@@ -264,6 +264,15 @@ export async function recordScan(input: RecordScanInput) {
     })
     .select("id, scanned_at")
     .maybeSingle();
+
+  // A greeting or an unlocked door must never follow a failed attendance write.
+  if (insertError || !inserted) {
+    return {
+      result: "denied" as const,
+      message: "บันทึกการสแกนไม่สำเร็จ กรุณาติดต่อเจ้าหน้าที่",
+      next_delay_seconds: settings?.next_person_delay_seconds ?? 5,
+    };
+  }
 
   // Do not learn from attendance scans. A false positive would otherwise add
   // the stranger's face to the matched person's profile and compound errors.
