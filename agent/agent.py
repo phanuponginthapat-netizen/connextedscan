@@ -454,12 +454,14 @@ def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float
 
 
 def embed_image(bgr: np.ndarray):
-    faces = face_app.get(bgr)
-    if not faces:
+    # Never silently enroll the largest person in a group photo as somebody else.
+    with lock:
+        det_min = float(state["settings"].get("detector_min_score") or 0.5)
+    dets, kpss = face_app.detect(bgr, det_thresh=max(0.5, det_min))
+    if dets.shape[0] != 1:
         return None
-    # Largest face wins (the person standing at the kiosk).
-    face = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
-    return face
+    return Face(bbox=dets[0, :4], kps=kpss[0], det_score=float(dets[0, 4]),
+                normed_embedding=face_app.embed(bgr, kpss[0]))
 
 
 def laplacian_sharpness(bgr: np.ndarray) -> float:
@@ -1433,18 +1435,18 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             if attempt == 0:
                 time.sleep(0.6)
 
-    # Offline: keep the scan on disk and retry in the background so the
-    # kiosk can still greet the person straight away.
+    # Without central verification the door must stay closed. Keep the scan
+    # queued for evidence, but never claim that an unverified match succeeded.
     print(f"[agent] upload failed, queued offline: {last_error}")
     outbox_append(payload)
     with lock:
         person = state["students"].get(student_id) or {}
     name = person.get("full_name") or "ผู้ใช้งาน"
     return door_react({
-        "result": "ok",
+        "result": "denied",
         "offline": True,
-        "message": f"บันทึกเวลาแบบออฟไลน์ให้ {name} แล้ว",
-        "speak": f"สแกนสำเร็จ {name}",
+        "message": "ตรวจสอบกับระบบกลางไม่ได้ ประตูยังไม่เปิด กรุณาติดต่อเจ้าหน้าที่",
+        "speak": "ระบบกลางไม่พร้อม กรุณาติดต่อเจ้าหน้าที่",
         "next_delay_seconds": delay,
         "face_detection": visual,
     })
