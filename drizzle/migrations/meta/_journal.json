@@ -183,6 +183,13 @@
       "when": 1790051006577,
       "tag": "0025_add_broadcast_media",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1790567131484,
+      "tag": "0026_lower_default_face_size_for_distant_scans",
+      "breakpoints": true
     }
   ]
 }
