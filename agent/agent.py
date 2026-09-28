@@ -1435,13 +1435,11 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             if attempt == 0:
                 time.sleep(0.6)
 
-    # Without central verification the door must stay closed. Keep the scan
-    # queued for evidence, but never claim that an unverified match succeeded.
+    # Without central verification the door must stay closed. Never queue an
+    # attendance record that might become a false success after reconnection.
     print(f"[agent] upload failed, queued offline: {last_error}")
-    outbox_append(payload)
     with lock:
-        person = state["students"].get(student_id) or {}
-    name = person.get("full_name") or "ผู้ใช้งาน"
+        state["last_upload_error"] = str(last_error)[:200]
     return door_react({
         "result": "denied",
         "offline": True,
