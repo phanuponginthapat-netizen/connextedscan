@@ -356,7 +356,7 @@ async def kiosk_attendance(request: Request, x_device_key: str | None = Header(N
         }
 
     geometry_score = body.get("geometry_score")
-    if geometry_score is not None and float(geometry_score) < float(settings.get("geometry_min_score") or 0):
+    if geometry_score is not None and float(geometry_score) < max(0.55, float(settings.get("geometry_min_score") or 0.55)):
         insert_log(student_id, "in", "geometry_reject", confidence, geometry_score, None, device)
         return {
             "result": "denied",
