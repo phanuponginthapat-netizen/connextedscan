@@ -1,0 +1,1 @@
+ALTER TABLE public.devices ADD COLUMN IF NOT EXISTS battery_percent smallint, ADD COLUMN IF NOT EXISTS battery_plugged boolean;
