@@ -1,4 +1,5 @@
 ## Current request
+- [x] Improve distant child face capture on All-in-One while retaining strict identity and liveness checks
 - [x] Reduce All-in-One idle wait and static-scene skips while retaining three-frame identity verification
 - [x] Improve All-in-One capture quality for distant faces and require three consistent live embeddings before access
 - [x] Keep cloud verification working beyond 1000 enrolled faces and isolate multi-camera confirmation

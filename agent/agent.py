@@ -1179,25 +1179,34 @@ def normalize_lighting(bgr: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(cv2.merge((light, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
 
 
-def detect_adaptive(bgr: np.ndarray, det_min: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def detect_adaptive(bgr: np.ndarray, det_min: float, min_coverage: float = 0.015) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Detect faces, retrying with light correction and a larger input.
 
     Pass 1 is the cheap everyday path. Only when nothing usable is found do the
     heavier passes run, so an Intel Atom keeps its speed in good light and still
     finds faces in poor light.
     """
+    frame_area = float(bgr.shape[0] * bgr.shape[1])
+
+    def usable(dets: np.ndarray) -> bool:
+        return any(
+            float(det[4]) >= det_min
+            and float((det[2] - det[0]) * (det[3] - det[1])) / frame_area >= min_coverage
+            for det in dets
+        )
+
     dets, kpss = face_app.detect(bgr)
-    if any(float(dets[i, 4]) >= det_min for i in range(dets.shape[0])):
+    if usable(dets):
         return dets, kpss, bgr
 
     fixed = normalize_lighting(bgr)
     dets2, kpss2 = face_app.detect(fixed)
-    if any(float(dets2[i, 4]) >= det_min for i in range(dets2.shape[0])):
+    if usable(dets2):
         return dets2, kpss2, fixed
 
     # Last resort: bigger detector input finds smaller / farther faces.
     dets3, kpss3 = face_app.detect(fixed, det_size=(512, 512))
-    if dets3.shape[0]:
+    if usable(dets3):
         return dets3, kpss3, fixed
     return dets2 if dets2.shape[0] else dets, kpss2 if dets2.shape[0] else kpss, fixed
 
@@ -1241,9 +1250,13 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
     delay = int(settings.get("next_person_delay_seconds") or 5)
     det_min = float(settings.get("detector_min_score") or 0.5)
     configured_coverage = float(settings.get("min_face_coverage") or 0.0)
-    # Older cloud schools inherited the original 10% default, which forces
-    # children close to the lens. Keep intentionally customized values.
-    min_coverage = 0.03 if abs(configured_coverage - 0.10) < 0.0001 else configured_coverage
+    # Older schools inherited the original 10% or 3% defaults. Give those
+    # installations the improved distance without overriding other custom values.
+    min_coverage = (
+        0.015 if any(abs(configured_coverage - old) < 0.0001 for old in (0.10, 0.03))
+        else configured_coverage
+    )
+    min_coverage = max(min_coverage, 0.01)
 
     if scene_is_static(arr, camera):
         return {
@@ -1253,7 +1266,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
         }
 
     # Detect only (cheap); the expensive embedding runs for one face at most.
-    dets, kpss, arr = detect_adaptive(arr, det_min)
+    dets, kpss, arr = detect_adaptive(arr, det_min, min_coverage)
     strong = [i for i in range(dets.shape[0]) if float(dets[i, 4]) >= det_min]
     if not strong:
         reset_confirmation(camera)
@@ -1266,7 +1279,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
         i: float((dets[i, 2] - dets[i, 0]) * (dets[i, 3] - dets[i, 1])) for i in strong
     }
     # Only faces big enough to matter count as "people standing at the kiosk".
-    big = [i for i in strong if areas[i] / frame_area >= max(min_coverage, 0.01)]
+    big = [i for i in strong if areas[i] / frame_area >= min_coverage]
     if not big:
         reset_confirmation(camera)
         return {
