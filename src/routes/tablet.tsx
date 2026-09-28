@@ -351,7 +351,7 @@ function TabletScanner() {
             />
           )}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className={`h-[62%] w-[46%] rounded-[50%] border-4 border-dashed ${frameColor} transition-colors`} />
+            <div className={`h-[72%] w-[60%] max-w-[84%] rounded-[50%] border-4 border-dashed ${frameColor} transition-colors`} />
           </div>
 
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">

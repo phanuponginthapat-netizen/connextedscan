@@ -1200,7 +1200,10 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
     threshold = float(settings.get("match_threshold") or 0.45)
     delay = int(settings.get("next_person_delay_seconds") or 5)
     det_min = float(settings.get("detector_min_score") or 0.5)
-    min_coverage = float(settings.get("min_face_coverage") or 0.0)
+    configured_coverage = float(settings.get("min_face_coverage") or 0.0)
+    # Older cloud schools inherited the original 10% default, which forces
+    # children close to the lens. Keep intentionally customized values.
+    min_coverage = 0.03 if abs(configured_coverage - 0.10) < 0.0001 else configured_coverage
 
     if scene_is_static(arr):
         return {
