@@ -79,7 +79,10 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
           }
         }
 
-        if (!bestId || best > threshold) {
+        // Strict: cap at 0.40 even if the setting is looser, and require a clear
+        // gap to the next person so look-alikes are not confused.
+        const strict = Math.min(threshold, 0.4);
+        if (!bestId || best > strict || second - best < 0.06) {
           return jsonResponse({
             result: "unknown",
             message: "ไม่พบใบหน้าในระบบ กรุณาติดต่อเจ้าหน้าที่",
