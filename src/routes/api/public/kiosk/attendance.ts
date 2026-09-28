@@ -10,7 +10,7 @@ const bodySchema = z.object({
   geometry_score: z.number().min(0).max(1).optional(),
   geometry: z.record(z.string(), z.number()).optional(),
   /** ArcFace embedding of the live scan, used for automatic re-enrolment */
-  embedding: z.array(z.number()).min(64).max(2048).optional(),
+  embedding: z.array(z.number().finite()).length(512),
   /** base64 JPEG of the captured face, stored as scan evidence */
   snapshot: z.string().optional(),
 });
@@ -30,10 +30,50 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
         const parsed = bodySchema.safeParse(await request.json());
         if (!parsed.success) return jsonResponse({ error: "invalid body" }, 400);
 
+        // Re-check the claimed identity on the server. Device authentication
+        // alone must not be enough to submit an arbitrary student id.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const [{ data: settings }, { data: enrolled }] = await Promise.all([
+          supabaseAdmin.from("settings").select("match_threshold").eq("id", true).maybeSingle(),
+          supabaseAdmin
+            .from("student_faces")
+            .select("embedding")
+            .eq("student_id", parsed.data.student_id)
+            .eq("status", "ready")
+            .neq("source", "auto")
+            .not("embedding", "is", null),
+        ]);
+        const query = parsed.data.embedding;
+        let verifiedScore = -1;
+        for (const row of enrolled ?? []) {
+          const reference = row.embedding as number[] | null;
+          if (!reference || reference.length !== query.length) continue;
+          let dot = 0;
+          let queryNorm = 0;
+          let referenceNorm = 0;
+          for (let i = 0; i < query.length; i += 1) {
+            const q = query[i] ?? 0;
+            const r = reference[i] ?? 0;
+            dot += q * r;
+            queryNorm += q * q;
+            referenceNorm += r * r;
+          }
+          const denom = Math.sqrt(queryNorm) * Math.sqrt(referenceNorm);
+          if (denom > 0) verifiedScore = Math.max(verifiedScore, dot / denom);
+        }
+        const strict = Math.max(Number(settings?.match_threshold ?? 0.58), 0.58);
+        if (verifiedScore < strict) {
+          return jsonResponse({
+            result: "denied",
+            message: "ใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน กรุณาติดต่อเจ้าหน้าที่",
+            next_delay_seconds: 3,
+          });
+        }
+
         const { recordScan } = await import("@/lib/kiosk-attendance.server");
         const body = await recordScan({
           studentId: parsed.data.student_id,
-          confidence: parsed.data.confidence,
+          confidence: verifiedScore,
           direction: parsed.data.direction ?? null,
           geometryScore: parsed.data.geometry_score ?? null,
           geometry: parsed.data.geometry ?? null,

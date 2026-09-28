@@ -4,7 +4,7 @@ import { authenticateDevice, corsPreflight, jsonResponse } from "@/lib/kiosk-aut
 
 const bodySchema = z.object({
   /** face-api descriptor measured in the tablet browser */
-  descriptor: z.array(z.number()).min(64).max(1024),
+  descriptor: z.array(z.number().finite()).length(128),
   geometry: z.record(z.string(), z.number()).optional(),
   direction: z.enum(["in", "out"]).optional(),
   snapshot: z.string().optional(),
@@ -57,8 +57,9 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
 
         const { data: faces } = await supabaseAdmin
           .from("student_faces")
-          .select("student_id, web_embedding")
+          .select("student_id, web_embedding, source")
           .not("web_embedding", "is", null)
+          .neq("source", "auto")
           .limit(5000);
 
         const query = parsed.data.descriptor;
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
 
         for (const face of faces ?? []) {
           const emb = face.web_embedding as number[] | null;
-          if (!emb || emb.length < 64) continue;
+          if (!emb || emb.length !== query.length) continue;
           const d = distance(query, emb);
           if (d < best) {
             if (face.student_id !== bestId) second = best;
@@ -79,10 +80,10 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
           }
         }
 
-        // Strict: cap at 0.40 even if the setting is looser, and require a clear
+        // Strict: cap at 0.32 even if the setting is looser, and require a clear
         // gap to the next person so look-alikes are not confused.
-        const strict = Math.min(threshold, 0.4);
-        if (!bestId || best > strict || second - best < 0.06) {
+        const strict = Math.min(threshold, 0.32);
+        if (!bestId || best > strict || second - best < 0.1) {
           return jsonResponse({
             result: "unknown",
             message: "ไม่พบใบหน้าในระบบ กรุณาติดต่อเจ้าหน้าที่",

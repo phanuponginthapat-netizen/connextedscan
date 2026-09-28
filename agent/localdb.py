@@ -62,7 +62,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Rest the screen on the statistics board after this many quiet minutes
     # (0 = never). The camera keeps running the whole time.
     "idle_stats_minutes": 0,
-    "match_threshold": 0.42,
+    "match_threshold": 0.58,
     "geometry_min_score": 0.5,
     "geometry_weight": 0.3,
     "detector_min_score": 0.5,
@@ -73,7 +73,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "save_snapshots": True,
     "snapshot_retention_days": 90,
     "retention_days": 365,
-    "auto_enroll": True,
+    "auto_enroll": False,
     "auto_enroll_min_confidence": 0.62,
     "auto_enroll_max_faces": 12,
     "auto_update_enabled": False,
@@ -456,7 +456,7 @@ def list_active_people() -> list[dict]:
 def list_ready_faces() -> list[dict]:
     rows = query(
         "SELECT f.* FROM student_faces f JOIN students s ON s.id = f.student_id "
-        "WHERE s.is_active = 1 AND f.embedding IS NOT NULL"
+        "WHERE s.is_active = 1 AND f.embedding IS NOT NULL AND f.source <> 'auto'"
     )
     return [face_dict(r) for r in rows]
 

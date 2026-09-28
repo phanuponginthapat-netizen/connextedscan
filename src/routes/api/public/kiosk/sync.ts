@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             .eq("is_active", true),
           supabaseAdmin
             .from("student_faces")
-            .select("id, student_id, image_path, status, embedding, geometry, processed_at, created_at")
+            .select("id, student_id, image_path, status, embedding, geometry, processed_at, created_at, source")
             .in("status", ["pending", "ready"]),
         ]);
 
@@ -82,7 +82,9 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
         // A photo still needs local ArcFace work whenever it has no ArcFace
         // embedding yet, even if the browser already measured it (status ready).
         const pending = (faces ?? []).filter((f) => !f.embedding);
-        const readyAll = (faces ?? []).filter((f) => f.embedding);
+        // Never identify people from automatically learned scan snapshots.
+        // A previous false positive could otherwise poison future matches.
+        const readyAll = (faces ?? []).filter((f) => f.embedding && f.source !== "auto");
         const ready = readyAll
           .filter((f) => !incremental || known[f.id] !== versionOf(f))
           .map((f) => ({

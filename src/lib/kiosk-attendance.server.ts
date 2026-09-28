@@ -265,36 +265,9 @@ export async function recordScan(input: RecordScanInput) {
     .select("id, scanned_at")
     .maybeSingle();
 
-  // Long-term accuracy: fold confident scans back into the enrolled set,
-  // so the face stays up to date as the person grows or changes look.
+  // Do not learn from attendance scans. A false positive would otherwise add
+  // the stranger's face to the matched person's profile and compound errors.
   let autoEnrolled = false;
-  const autoMin = settings?.auto_enroll_min_confidence ?? 0.62;
-  if (
-    (settings?.auto_enroll ?? true) &&
-    snapshotPath &&
-    (input.embedding || input.webEmbedding) &&
-    confidence >= autoMin
-  ) {
-    const { count } = await supabaseAdmin
-      .from("student_faces")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", studentId)
-      .eq("source", "auto");
-    if ((count ?? 0) < (settings?.auto_enroll_max_faces ?? 12)) {
-      const { error } = await supabaseAdmin.from("student_faces").insert({
-        student_id: studentId,
-        image_path: snapshotPath,
-        source: "auto",
-        status: input.embedding ? "ready" : "pending",
-        embedding: input.embedding ?? null,
-        web_embedding: input.webEmbedding ?? null,
-        geometry: input.geometry ?? null,
-        quality: confidence,
-        processed_at: new Date().toISOString(),
-      });
-      autoEnrolled = !error;
-    }
-  }
 
   const template = settings?.voice_template ?? "สแกนสำเร็จ {name} {direction}";
   const speak = template

@@ -443,7 +443,7 @@ GUIDE_RY = 0.52
 GUIDE_MARGIN = 1.25
 
 
-_confirm: dict = {"id": None, "t": 0.0}
+_confirm: dict = {"id": None, "t": 0.0, "count": 0}
 
 
 def inside_guide_margin(dets, i: int, cx: float, cy: float, rx: float, ry: float) -> bool:
@@ -1322,23 +1322,14 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     # Strict gate: never accept below a safe ArcFace floor even if the admin
     # lowered the setting, and the raw embedding (not geometry) must agree.
-    strict = max(threshold, 0.50)
+    strict = max(threshold, 0.58)
     raw_best = max(
         (float(scores[i]) for i, o in enumerate(owners) if o == student_id), default=-1.0
     )
     rejected = best_score < strict or raw_best < strict
-    if not rejected:
-        # Require two consecutive frames agreeing on the same person.
-        now_t = time.time()
-        prev = _confirm.get("id")
-        if prev != student_id or now_t - float(_confirm.get("t") or 0) > 2.5:
-            _confirm.update(id=student_id, t=now_t)
-            return {"result": "no_face", "message": "กำลังยืนยันตัวตน...", "face_detection": visual}
-        _confirm.update(id=None, t=0)
-    else:
-        _confirm.update(id=None, t=0)
 
     if rejected:
+        _confirm.update(id=None, t=0, count=0)
         snapshot = crop_face_jpeg(arr, face)
         failure = note_failed_scan(snapshot)
         if settings.get("visitor_mode"):
@@ -1363,7 +1354,8 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     # Two people scoring almost the same means the frame is not good enough to
     # tell them apart — ask for another scan instead of guessing.
-    if best_score - runner_up < 0.08 and runner_up > 0:
+    if best_score - runner_up < 0.12 and runner_up > 0:
+        _confirm.update(id=None, t=0, count=0)
         return {
             "result": "denied",
             "message": "ภาพไม่ชัดพอ กรุณามองกล้องตรงๆ อีกครั้ง",
@@ -1371,6 +1363,17 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
             "next_delay_seconds": 2,
             "face_detection": visual,
         }
+
+    # A single lucky frame must never unlock the door. Require three fresh,
+    # consecutive frames that all identify the same enrolled person.
+    now_t = time.time()
+    if _confirm.get("id") != student_id or now_t - float(_confirm.get("t") or 0) > 3.0:
+        _confirm.update(id=student_id, t=now_t, count=1)
+    else:
+        _confirm.update(t=now_t, count=int(_confirm.get("count") or 0) + 1)
+    if int(_confirm.get("count") or 0) < 3:
+        return {"result": "no_face", "message": "กำลังยืนยันตัวตน...", "face_detection": visual}
+    _confirm.update(id=None, t=0, count=0)
 
     rows_of_student = [i for i, owner in enumerate(owners) if owner == student_id]
     confidence = float(max(scores[i] for i in rows_of_student))
@@ -1382,6 +1385,17 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         sims = [s for s in sims if s is not None]
         if sims:
             geometry_score = max(sims)
+
+    geometry_min = max(0.55, float(settings.get("geometry_min_score") or 0.55))
+    if geometry_score is not None and geometry_score < geometry_min:
+        _confirm.update(id=None, t=0, count=0)
+        return door_react({
+            "result": "denied",
+            "message": "สัดส่วนใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน",
+            "speak": settings.get("voice_denied_text") or "ยืนยันตัวตนไม่สำเร็จ กรุณาลองใหม่",
+            "next_delay_seconds": delay,
+            "face_detection": visual,
+        })
 
     # Test mode: prove the match and the door reaction, record nothing.
     if dry_run:
