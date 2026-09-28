@@ -1437,7 +1437,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
 
     # Without central verification the door must stay closed. Never queue an
     # attendance record that might become a false success after reconnection.
-    print(f"[agent] upload failed, queued offline: {last_error}")
+    print(f"[agent] verification unavailable, scan denied: {last_error}")
     with lock:
         state["last_upload_error"] = str(last_error)[:200]
     return door_react({
