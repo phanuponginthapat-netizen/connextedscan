@@ -45,7 +45,7 @@ KIOSK_HTML = r"""<!doctype html>
   .welcome { display:flex;align-items:center;gap:12px;font-family:Outfit,"Noto Sans Thai",sans-serif;font-size:1.55rem;font-weight:800; }.welcome i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#e8f0f8;color:var(--primary);font-style:normal}.profile{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;padding-top:20px}.profile.show{display:flex;animation:rise .35s ease-out}.profile .avatar{width:136px;height:136px;border:7px solid #fff;box-shadow:0 0 0 4px #dce8f5,0 18px 35px rgba(18,59,103,.2);border-radius:50%;object-fit:cover;background:#e8eef5}.profile h2{font-family:Outfit,"Noto Sans Thai",sans-serif;text-align:center;font-size:1.65rem;margin:18px 0 4px}.profile .role{color:var(--primary);font-weight:700}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:20px}.fact{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}.fact small{display:block;color:#64748b;font-weight:700}.fact b{display:block;margin-top:4px;font-size:1.1rem}.resultTime{width:100%;display:flex;justify-content:space-between;margin-top:auto;padding:14px;border-radius:12px;background:#eef4fa}.resultBar{width:100%;padding:16px;margin-top:12px;border-radius:14px;text-align:center;background:var(--success);color:#fff;font-size:1.15rem;font-weight:800}.resultBar.bad{background:var(--danger)}
   .waiting { flex:1;min-height:0;display:flex;flex-direction:column;margin-top:20px; }.ready{padding:18px;border-radius:16px;background:var(--primary);color:#fff}.ready h2{font-family:Outfit,"Noto Sans Thai",sans-serif;margin:4px 0;font-size:clamp(.8rem,1.7vw,1.3rem);white-space:nowrap}.ready p{margin:0;opacity:.8;font-size:.84rem}.waitingContent{display:flex;flex:1;min-height:0;flex-direction:column;margin-top:14px;gap:14px}.recentPanel{display:flex;flex:1;min-height:0;flex-direction:column}.listTitle{display:flex;justify-content:space-between;margin:0 0 10px;font-weight:800}.list { min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px; }.item{display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:8px}.item img{width:42px;height:42px;border-radius:9px;object-fit:cover;background:#e6edf5}.item div{min-width:0;flex:1}.item b,.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item span{font-size:.72rem;color:#64748b}.tag{font-size:.7rem;font-weight:800;color:var(--primary)}
   .news{position:fixed;bottom:8px;left:20px;right:20px;z-index:10;overflow:hidden;white-space:nowrap;border-radius:10px;padding:8px;background:var(--primary);color:#fff;font-weight:700}.news div{display:inline-block;animation:run 30s linear infinite}@keyframes run{to{transform:translateX(-50%)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes pulse{50%{opacity:.35}}
-  .saver{position:fixed;inset:0;z-index:60;display:none;color:#fff;background:#111c2c}.saver.show{display:grid;grid-template-columns:1.35fr 1fr}.saverMedia{min-height:38vh;overflow:hidden;background:#000;display:grid;place-items:center}.saverMedia img,.saverMedia video{width:100%;height:100%;object-fit:contain}.saverPanel{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:38px}.saverGroup{border-top:1px solid rgba(255,255,255,.15);padding-top:18px}.saverHead{display:flex;align-items:end;justify-content:space-between}.saverGroup .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.saverGroup .grid div{background:rgba(255,255,255,.09);border-radius:9px;padding:16px}.saverGroup .grid b{display:block;font-size:3rem;color:#70dda7}
+  .saver{position:fixed;inset:0;z-index:60;display:none;color:#fff;background:radial-gradient(1100px 640px at 82% -10%,#1d4f86 0%,#122c4e 46%,#0d1f38 100%)}.saver.show{display:grid;grid-template-columns:1.35fr 1fr}.saverMedia{min-height:38vh;overflow:hidden;background:rgba(4,10,20,.72);display:grid;place-items:center}.saverMedia img,.saverMedia video{width:100%;height:100%;object-fit:contain}.saverCenter{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}.saverLogo{width:96px;height:96px;border-radius:20px;object-fit:contain;background:#fff;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}.saverPanel{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:34px 38px;min-width:0}.saverBrand{display:flex;align-items:center;gap:16px;min-width:0}.saverBrandLogo{width:64px;height:64px;border-radius:16px;object-fit:contain;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(0,0,0,.35);flex:none}.saverMark{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--primary);font-size:26px;flex:none}.saverEyebrow{font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.6}.saverSchool{font-family:Outfit,"Noto Sans Thai",sans-serif;font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:800;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saverDate{font-size:.82rem;opacity:.65}.saverGroup{border-top:1px solid rgba(255,255,255,.14);padding-top:16px}.saverHead{display:flex;align-items:end;justify-content:space-between}.saverHead b{font-family:Outfit,"Noto Sans Thai",sans-serif;font-size:1.05rem}.saverHead span{font-size:.8rem;opacity:.65}.saverGroup .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.saverGroup .grid div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}.saverGroup .grid small{display:block;font-size:.75rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.06em}.saverGroup .grid b{display:block;margin-top:2px;font-family:Outfit,sans-serif;font-size:2.9rem;line-height:1.05;color:#70dda7;font-variant-numeric:tabular-nums}.saverGroup .grid div+div b{color:#fff}.saverFoot{display:flex;align-items:center;gap:8px;font-size:.8rem;opacity:.65}
   @media(max-width:850px){.today{display:none}.top{padding:10px 14px}.app{grid-template-columns:1fr;height:calc(100vh - 82px);overflow:auto}.stage{min-height:55vh}.side{min-height:45vh}.brand span{display:none}}
   @media(orientation:portrait) and (min-width:600px){
     .top{height:122px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:7px 14px;padding:12px 20px}
@@ -83,7 +83,28 @@ KIOSK_HTML = r"""<!doctype html>
   </aside>
 </div>
 <div class="news" id="newsBox" style="display:none"><div id="news"></div></div>
-<div class="saver" id="saver" onclick="wake()"><div class="saverMedia" id="saverMedia"><div style="font-size:2.5rem;font-weight:800" id="saverTitle">สถิติวันนี้</div></div><div class="saverPanel"><div><small style="opacity:.65">สรุปการมาโรงเรียนวันนี้</small><h1 id="saverSchool" style="margin:5px 0">โรงเรียนของเรา</h1><span id="saverDate" style="opacity:.65"></span></div><div class="saverGroup"><div class="saverHead"><b>นักเรียน</b><span>ในระบบ <b id="studentTotal">0</b> คน</span></div><div class="grid"><div>มาวันนี้<b id="studentPresent">0</b></div><div>ขาด<b id="studentAbsent">0</b></div></div></div><div class="saverGroup"><div class="saverHead"><b>บุคลากร</b><span>ในระบบ <b id="staffTotal">0</b> คน</span></div><div class="grid"><div>มาวันนี้<b id="staffPresent">0</b></div><div>ขาด<b id="staffAbsent">0</b></div></div></div><div style="opacity:.65">กล้องพร้อมสแกนตลอดเวลา</div></div></div>
+<div class="saver" id="saver" onclick="wake()">
+  <div class="saverMedia" id="saverMedia">
+    <div class="saverCenter">
+      <img class="saverLogo" id="saverLogo" alt="" style="display:none"/>
+      <div id="saverTitle" style="font-family:Outfit,'Noto Sans Thai',sans-serif;font-size:2.2rem;font-weight:800;opacity:.9">สถิติวันนี้</div>
+    </div>
+  </div>
+  <div class="saverPanel">
+    <div class="saverBrand">
+      <img class="saverBrandLogo" id="saverBrandLogo" alt="" style="display:none"/>
+      <div class="saverMark" id="saverBrandMark" style="display:none">✦</div>
+      <div style="min-width:0">
+        <div class="saverEyebrow">สรุปการมาโรงเรียนวันนี้</div>
+        <h1 class="saverSchool" id="saverSchool">โรงเรียนของเรา</h1>
+        <span class="saverDate" id="saverDate"></span>
+      </div>
+    </div>
+    <div class="saverGroup"><div class="saverHead"><b>นักเรียน</b><span>ในระบบ <b id="studentTotal">0</b> คน</span></div><div class="grid"><div><small>มาวันนี้</small><b id="studentPresent">0</b></div><div><small>ขาด</small><b id="studentAbsent">0</b></div></div></div>
+    <div class="saverGroup"><div class="saverHead"><b>บุคลากร</b><span>ในระบบ <b id="staffTotal">0</b> คน</span></div><div class="grid"><div><small>มาวันนี้</small><b id="staffPresent">0</b></div><div><small>ขาด</small><b id="staffAbsent">0</b></div></div></div>
+    <div class="saverFoot">📷 กล้องพร้อมสแกนตลอดเวลา — ยืนให้ใบหน้าตรงกับกรอบใบหน้าบนหน้าจอ</div>
+  </div>
+</div>
 <script>
 const $ = (id) => document.getElementById(id);
 let display = { mirror: true, rotate: 0, voice_enabled: true, next_delay_seconds: 5 };
@@ -300,7 +321,11 @@ async function loadBrand() {
     $('todayLabel').textContent = c.kiosk_today_label === 'เข้าเรียนวันนี้' ? 'วันนี้' : (c.kiosk_today_label || 'วันนี้');
     $('classLabel').textContent = c.kiosk_class_label || 'ชั้นเรียน'; $('idLabel').textContent = c.kiosk_id_label || 'รหัส'; $('timeLabel').textContent = c.kiosk_time_label || 'เวลาเข้า-ออก';
     $('saverTitle').textContent = (c.school_name || '') + ' — สถิติวันนี้';
-    if (c.logo_url) { $('logo').src = c.logo_url; $('logo').style.display = 'block'; $('logoFallback').style.display = 'none'; }
+    if (c.logo_url) {
+      $('logo').src = c.logo_url; $('logo').style.display = 'block'; $('logoFallback').style.display = 'none';
+      $('saverLogo').src = c.logo_url; $('saverLogo').style.display = 'block';
+      $('saverBrandLogo').src = c.logo_url; $('saverBrandLogo').style.display = 'block'; $('saverBrandMark').style.display = 'none';
+    }
   } catch (e) {}
 }
 async function loadRecent() {

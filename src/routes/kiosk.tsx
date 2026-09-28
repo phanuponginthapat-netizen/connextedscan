@@ -986,12 +986,53 @@ function Kiosk() {
       {showSaver && (
         <div role="button" tabIndex={0} className="fixed inset-0 z-[75] grid bg-camera text-camera-foreground lg:grid-cols-[1.35fr_1fr]" onClick={() => { bumpActivity(); if (powerInfo?.screen_off) void sendPowerCommand("screen_on"); }} onKeyDown={bumpActivity}>
           <div className="relative min-h-[38vh] overflow-hidden bg-black">
-            {activeMedia ? activeMedia.media_type === "video" ? <video key={activeMedia.id} src={activeMedia.url} autoPlay muted loop={broadcastMedia.length <= 1} playsInline className="absolute inset-0 h-full w-full object-contain" onEnded={() => { if (broadcastMedia.length > 1) setMediaIndex((value) => (value + 1) % broadcastMedia.length); }} /> : <img key={activeMedia.id} src={activeMedia.url} alt="สื่อประชาสัมพันธ์" className="absolute inset-0 h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center p-10 text-center"><p className="font-display text-5xl font-bold">{todayStats?.school_name || t("brand.name")}</p></div>}
+            {activeMedia ? activeMedia.media_type === "video" ? <video key={activeMedia.id} src={activeMedia.url} autoPlay muted loop={broadcastMedia.length <= 1} playsInline className="absolute inset-0 h-full w-full object-contain" onEnded={() => { if (broadcastMedia.length > 1) setMediaIndex((value) => (value + 1) % broadcastMedia.length); }} /> : <img key={activeMedia.id} src={activeMedia.url} alt="สื่อประชาสัมพันธ์" className="absolute inset-0 h-full w-full object-contain" /> : (
+              <div className="flex h-full flex-col items-center justify-center gap-6 p-10 text-center">
+                {logo ? (
+                  <img src={logo} alt="" className="size-28 rounded-3xl border border-camera-foreground/10 bg-card object-contain p-3 shadow-panel" />
+                ) : (
+                  <span className="grid size-28 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-panel">
+                    <Sparkles className="size-12" />
+                  </span>
+                )}
+                <p className="font-display text-4xl font-bold">{todayStats?.school_name || t("brand.name")}</p>
+              </div>
+            )}
           </div>
-          <div className="flex flex-col justify-center gap-6 p-6 md:p-10">
-            <div><p className="text-sm opacity-60">สรุปการมาโรงเรียนวันนี้</p><h2 className="mt-1 font-display text-3xl font-bold">{todayStats?.school_name || t("brand.name")}</h2><p className="mt-1 opacity-60">{dateText}</p></div>
-            {saverGroups.map((group) => <section key={group.label} className="border-t border-camera-foreground/15 pt-5"><div className="flex items-end justify-between"><h3 className="text-xl font-bold">{group.label}</h3><p className="text-sm opacity-60">ในระบบ {group.total} คน</p></div><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-camera-foreground/10 p-4"><p className="text-sm opacity-65">มาวันนี้</p><strong className="mt-1 block text-5xl text-success">{group.present}</strong></div><div className="rounded-lg bg-camera-foreground/10 p-4"><p className="text-sm opacity-65">ขาด</p><strong className="mt-1 block text-5xl">{group.absent}</strong></div></div></section>)}
-            <p className="text-sm opacity-60">กล้องพร้อมสแกนตลอดเวลา</p>
+          <div className="flex min-h-0 flex-col justify-center gap-5 overflow-auto p-6 md:p-10">
+            <div className="flex items-center gap-4">
+              {logo ? (
+                <img src={logo} alt="" className="size-16 shrink-0 rounded-2xl border border-camera-foreground/10 bg-card object-contain p-2 shadow-panel" />
+              ) : (
+                <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-panel">
+                  <Sparkles className="size-7" />
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold tracking-[0.18em] uppercase opacity-60">สรุปการมาโรงเรียนวันนี้</p>
+                <h2 className="truncate font-display text-3xl font-bold">{todayStats?.school_name || t("brand.name")}</h2>
+                <p className="text-sm opacity-60">{dateText} · {resultTime} น.</p>
+              </div>
+            </div>
+            {saverGroups.map((group) => (
+              <section key={group.label} className="border-t border-camera-foreground/15 pt-4">
+                <div className="flex items-end justify-between">
+                  <h3 className="font-display text-xl font-bold">{group.label}</h3>
+                  <p className="text-sm opacity-60">ในระบบ {group.total} คน</p>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl bg-camera-foreground/10 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide opacity-65">มาวันนี้</p>
+                    <strong className="mt-1 block font-display text-5xl tabular-nums text-success">{group.present}</strong>
+                  </div>
+                  <div className="rounded-2xl bg-camera-foreground/10 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide opacity-65">ขาด</p>
+                    <strong className="mt-1 block font-display text-5xl tabular-nums">{group.absent}</strong>
+                  </div>
+                </div>
+              </section>
+            ))}
+            <p className="text-sm opacity-60">กล้องพร้อมสแกนตลอดเวลา — เดินเข้ากรอบเพื่อสแกนได้ทันที</p>
           </div>
         </div>
       )}
