@@ -313,18 +313,21 @@ async def kiosk_attendance(request: Request, x_device_key: str | None = Header(N
         raise HTTPException(status_code=400, detail="ข้อมูลใบหน้าที่สแกนไม่ถูกต้อง")
     query_norm = math.sqrt(sum(v * v for v in submitted))
     verified_score = -1.0
+    other_score = -1.0
     if query_norm > 0:
         for enrolled in db.list_ready_faces():
-            if enrolled["student_id"] != student_id:
-                continue
             reference = enrolled["embedding"]
             if len(reference) != 512 or any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in reference):
                 continue
             ref_norm = math.sqrt(sum(v * v for v in reference))
             if ref_norm > 0:
-                verified_score = max(verified_score, sum(a * b for a, b in zip(submitted, reference)) / (query_norm * ref_norm))
+                score = sum(a * b for a, b in zip(submitted, reference)) / (query_norm * ref_norm)
+                if enrolled["student_id"] == student_id:
+                    verified_score = max(verified_score, score)
+                else:
+                    other_score = max(other_score, score)
     threshold = max(float(settings.get("match_threshold") or 0.58), 0.58)
-    if verified_score < threshold:
+    if verified_score < threshold or (other_score > 0 and verified_score - other_score < 0.12):
         return {"result": "denied", "message": "ใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน กรุณาติดต่อเจ้าหน้าที่",
                 "next_delay_seconds": delay}
     confidence = verified_score

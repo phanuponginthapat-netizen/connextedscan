@@ -37,8 +37,8 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
           supabaseAdmin.from("settings").select("match_threshold").eq("id", true).maybeSingle(),
           supabaseAdmin
             .from("student_faces")
-            .select("embedding")
-            .eq("student_id", parsed.data.student_id)
+            .select("student_id, embedding, students!inner(is_active)")
+            .eq("students.is_active", true)
             .eq("status", "ready")
             .neq("source", "auto")
             .not("embedding", "is", null),
@@ -46,6 +46,7 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
         if (settingsError || facesError) return jsonResponse({ error: "verification unavailable" }, 503);
         const query = parsed.data.embedding;
         let verifiedScore = -1;
+        let otherScore = -1;
         for (const row of enrolled ?? []) {
           const reference = row.embedding as number[] | null;
           if (!reference || reference.length !== query.length || reference.some((v) => !Number.isFinite(v))) continue;
@@ -60,10 +61,14 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
             referenceNorm += r * r;
           }
           const denom = Math.sqrt(queryNorm) * Math.sqrt(referenceNorm);
-          if (denom > 0) verifiedScore = Math.max(verifiedScore, dot / denom);
+          if (denom > 0) {
+            const score = dot / denom;
+            if (row.student_id === parsed.data.student_id) verifiedScore = Math.max(verifiedScore, score);
+            else otherScore = Math.max(otherScore, score);
+          }
         }
         const strict = Math.max(Number(settings?.match_threshold ?? 0.58), 0.58);
-        if (verifiedScore < strict) {
+        if (verifiedScore < strict || (otherScore > 0 && verifiedScore - otherScore < 0.12)) {
           return jsonResponse({
             result: "denied",
             message: "ใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน กรุณาติดต่อเจ้าหน้าที่",
