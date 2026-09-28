@@ -234,7 +234,7 @@ async def kiosk_sync(request: Request, x_device_key: str | None = Header(None)):
     pending_rows = db.query(
         "SELECT f.id, f.student_id, f.image_path FROM student_faces f "
         "JOIN students s ON s.id = f.student_id "
-        "WHERE s.is_active = 1 AND f.embedding IS NULL"
+        "WHERE s.is_active = 1 AND f.embedding IS NULL AND f.source <> 'auto' AND f.status IN ('pending', 'ready')"
     )
     pending = [
         {"id": r["id"], "student_id": r["student_id"], "url": media_url(r["image_path"])}

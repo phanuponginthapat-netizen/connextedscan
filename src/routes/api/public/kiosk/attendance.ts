@@ -41,9 +41,10 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
             .eq("students.is_active", true)
             .eq("status", "ready")
             .neq("source", "auto")
-            .not("embedding", "is", null),
+            .not("embedding", "is", null)
+            .limit(1000),
         ]);
-        if (settingsError || facesError) return jsonResponse({ error: "verification unavailable" }, 503);
+        if (settingsError || facesError || (enrolled?.length ?? 0) >= 1000) return jsonResponse({ error: "verification unavailable" }, 503);
         const query = parsed.data.embedding;
         let verifiedScore = -1;
         let otherScore = -1;

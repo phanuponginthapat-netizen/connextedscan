@@ -66,7 +66,8 @@ export const Route = createFileRoute("/api/public/kiosk/web-scan")({
           .neq("source", "auto")
           .limit(5001);
 
-        if (facesError || (faces?.length ?? 0) > 5000) return jsonResponse({ error: "verification unavailable" }, 503);
+        // A truncated gallery could make a stranger look unambiguous. Fail closed.
+        if (facesError || (faces?.length ?? 0) >= 1000) return jsonResponse({ error: "verification unavailable" }, 503);
 
         const query = parsed.data.descriptor;
         const perPerson = new Map<string, number>();
