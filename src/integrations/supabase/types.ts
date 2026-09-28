@@ -98,6 +98,7 @@ export type Database = {
           sort_order: number
           storage_path: string
           title: string
+          volume: number
         }
         Insert: {
           created_at?: string
@@ -108,6 +109,7 @@ export type Database = {
           sort_order?: number
           storage_path: string
           title?: string
+          volume?: number
         }
         Update: {
           created_at?: string
@@ -118,6 +120,7 @@ export type Database = {
           sort_order?: number
           storage_path?: string
           title?: string
+          volume?: number
         }
         Relationships: []
       }

@@ -390,7 +390,7 @@ function applySaver() {
 function showBroadcast() {
   const box = $('saverMedia'); if (!box || !broadcastMedia.length || broadcastTimer) return;
   const item = broadcastMedia[broadcastIndex % broadcastMedia.length];
-  if (item.media_type === 'video') { const single = broadcastMedia.length <= 1; box.innerHTML = `<video src="${item.url}" autoplay muted playsinline ${single ? 'loop' : ''}></video>`; if (!single) box.querySelector('video').onended=nextBroadcast; }
+  if (item.media_type === 'video') { const single = broadcastMedia.length <= 1; const vol = Math.min(Math.max(item.volume ?? 30, 0), 100); box.innerHTML = `<video src="${item.url}" autoplay ${vol <= 0 ? 'muted' : ''} playsinline ${single ? 'loop' : ''}></video>`; const vid = box.querySelector('video'); vid.volume = vol / 100; vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); }); if (!single) vid.onended=nextBroadcast; }
   else { box.innerHTML = `<img src="${item.url}" alt=""/>`; broadcastTimer=setTimeout(nextBroadcast, Math.max(3,item.duration_seconds||10)*1000); }
 }
 function nextBroadcast(){ if(broadcastTimer) clearTimeout(broadcastTimer); broadcastTimer=null; broadcastIndex=(broadcastIndex+1)%Math.max(1,broadcastMedia.length); showBroadcast(); }

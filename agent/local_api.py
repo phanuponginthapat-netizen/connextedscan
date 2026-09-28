@@ -658,7 +658,7 @@ def kiosk_recent():
             "snapshot_url": media_url(row.get("snapshot_path")),
         })
     media_items = db.query(
-        "SELECT id, file_path, title, media_type, duration_seconds FROM broadcast_media"
+        "SELECT id, file_path, title, media_type, duration_seconds, volume FROM broadcast_media"
         " WHERE is_active = 1 ORDER BY sort_order, created_at"
     )
     broadcast_media = [{**item, "url": media_url(item.pop("file_path"))} for item in media_items]
@@ -1340,6 +1340,16 @@ async def broadcast_media_upload(request: Request, x_local_token: str | None = H
     order = db.one("SELECT COALESCE(MAX(sort_order), -1) + 1 AS value FROM broadcast_media")
     db.run("INSERT INTO broadcast_media (id, file_path, title, media_type, sort_order, created_at) VALUES (?,?,?,?,?,?)",
            (item_id, relative, os.path.splitext(str(getattr(upload, "filename", "สื่อประชาสัมพันธ์")))[0], media_type, int((order or {}).get("value") or 0), db.now_iso()))
+    return {"ok": True}
+
+
+@router.patch("/api/local/broadcast-media/{item_id}")
+async def broadcast_media_update(item_id: str, request: Request, x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    body = await request.json()
+    if "volume" in body:
+        volume = max(0, min(100, int(body.get("volume") or 0)))
+        db.run("UPDATE broadcast_media SET volume = ? WHERE id = ?", (volume, item_id))
     return {"ok": True}
 
 

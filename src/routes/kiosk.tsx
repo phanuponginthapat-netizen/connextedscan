@@ -147,7 +147,7 @@ function Kiosk() {
   } | null>(null);
 
   const [recent, setRecent] = useState<RecentScan[]>([]);
-  const [broadcastMedia, setBroadcastMedia] = useState<Array<{ id: string; title: string; media_type: "image" | "video"; duration_seconds: number; url: string }>>([]);
+  const [broadcastMedia, setBroadcastMedia] = useState<Array<{ id: string; title: string; media_type: "image" | "video"; duration_seconds: number; volume?: number; url: string }>>([]);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [voiceOn, setVoiceOn] = useState(false);
   const [display, setDisplay] = useState({
@@ -336,7 +336,7 @@ function Kiosk() {
           news_enabled?: boolean;
           news_text?: string;
         };
-        broadcast_media?: Array<{ id: string; title: string; media_type: "image" | "video"; duration_seconds: number; url: string }>;
+        broadcast_media?: Array<{ id: string; title: string; media_type: "image" | "video"; duration_seconds: number; volume?: number; url: string }>;
       };
       if (data.display) {
         setDisplay({
@@ -986,7 +986,7 @@ function Kiosk() {
       {showSaver && (
         <div role="button" tabIndex={0} className="fixed inset-0 z-[75] grid bg-camera text-camera-foreground lg:grid-cols-[1.35fr_1fr]" onClick={() => { bumpActivity(); if (powerInfo?.screen_off) void sendPowerCommand("screen_on"); }} onKeyDown={bumpActivity}>
           <div className="relative min-h-[38vh] overflow-hidden bg-black">
-            {activeMedia ? activeMedia.media_type === "video" ? <video key={activeMedia.id} src={activeMedia.url} autoPlay muted loop={broadcastMedia.length <= 1} playsInline className="absolute inset-0 h-full w-full object-contain" onEnded={() => { if (broadcastMedia.length > 1) setMediaIndex((value) => (value + 1) % broadcastMedia.length); }} /> : <img key={activeMedia.id} src={activeMedia.url} alt="สื่อประชาสัมพันธ์" className="absolute inset-0 h-full w-full object-contain" /> : (
+            {activeMedia ? activeMedia.media_type === "video" ? <video key={activeMedia.id} src={activeMedia.url} autoPlay muted={(activeMedia.volume ?? 30) <= 0} loop={broadcastMedia.length <= 1} playsInline className="absolute inset-0 h-full w-full object-contain" ref={(el) => { if (el) { el.volume = Math.min(Math.max(activeMedia.volume ?? 30, 0), 100) / 100; el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }} onEnded={() => { if (broadcastMedia.length > 1) setMediaIndex((value) => (value + 1) % broadcastMedia.length); }} /> : <img key={activeMedia.id} src={activeMedia.url} alt="สื่อประชาสัมพันธ์" className="absolute inset-0 h-full w-full object-contain" /> : (
               <div className="flex h-full flex-col items-center justify-center gap-6 p-10 text-center">
                 {logo ? (
                   <img src={logo} alt="" className="size-28 rounded-3xl border border-camera-foreground/10 bg-card object-contain p-3 shadow-panel" />

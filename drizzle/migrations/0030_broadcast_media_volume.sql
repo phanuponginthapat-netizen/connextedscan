@@ -1,0 +1,1 @@
+ALTER TABLE public.broadcast_media ADD COLUMN IF NOT EXISTS volume smallint NOT NULL DEFAULT 30; ALTER TABLE public.broadcast_media DROP CONSTRAINT IF EXISTS broadcast_media_volume_check; ALTER TABLE public.broadcast_media ADD CONSTRAINT broadcast_media_volume_check CHECK (volume >= 0 AND volume <= 100);
