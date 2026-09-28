@@ -415,29 +415,9 @@ async def kiosk_attendance(request: Request, x_device_key: str | None = Header(N
     early = rules.is_early_leave(settings, minutes, direction)
     log_id = insert_log(student_id, direction, "ok", confidence, geometry_score, snapshot_path, device)
 
+    # Attendance snapshots are evidence only. Never learn from them: a false
+    # positive would otherwise contaminate the enrolled profile permanently.
     auto_enrolled = False
-    if (
-        settings.get("auto_enroll", True)
-        and snapshot_path
-        and body.get("embedding")
-        and confidence >= float(settings.get("auto_enroll_min_confidence") or 0.62)
-    ):
-        count = db.one(
-            "SELECT COUNT(*) AS n FROM student_faces WHERE student_id = ? AND source = 'auto'",
-            (student_id,),
-        )
-        if (count or {}).get("n", 0) < int(settings.get("auto_enroll_max_faces") or 12):
-            db.run(
-                "INSERT INTO student_faces (id, student_id, image_path, source, embedding, geometry,"
-                " quality, status, processed_at, created_at) VALUES (?,?,?,'auto',?,?,?,'ready',?,?)",
-                (
-                    db.new_id(), student_id, snapshot_path,
-                    json.dumps(body.get("embedding")),
-                    json.dumps(body.get("geometry")) if body.get("geometry") else None,
-                    confidence, db.now_iso(), db.now_iso(),
-                ),
-            )
-            auto_enrolled = True
 
     template = settings.get("voice_template") or "สแกนสำเร็จ {name} {direction}"
     speak = (
