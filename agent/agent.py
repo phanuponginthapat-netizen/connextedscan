@@ -1216,6 +1216,7 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False, ca
     with lock:
         state["camera_ok"] = arr is not None
     if arr is None:
+        reset_confirmation(camera)
         return {"result": "no_face", "message": ""}
     raw_frame = arr
 

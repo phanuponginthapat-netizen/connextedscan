@@ -53,24 +53,24 @@ export const Route = createFileRoute("/api/public/kiosk/attendance")({
             .range(offset, offset + pageSize - 1);
           if (facesError || !enrolled) return jsonResponse({ error: "verification unavailable" }, 503);
           for (const row of enrolled) {
-          const reference = row.embedding as number[] | null;
-          if (!reference || reference.length !== query.length || reference.some((v) => !Number.isFinite(v))) continue;
-          let dot = 0;
-          let queryNorm = 0;
-          let referenceNorm = 0;
-          for (let i = 0; i < query.length; i += 1) {
-            const q = query[i] ?? 0;
-            const r = reference[i] ?? 0;
-            dot += q * r;
-            queryNorm += q * q;
-            referenceNorm += r * r;
-          }
-          const denom = Math.sqrt(queryNorm) * Math.sqrt(referenceNorm);
-          if (denom > 0) {
-            const score = dot / denom;
-            if (row.student_id === parsed.data.student_id) verifiedScore = Math.max(verifiedScore, score);
-            else otherScore = Math.max(otherScore, score);
-          }
+            const reference = row.embedding as number[] | null;
+            if (!reference || reference.length !== query.length || reference.some((v) => !Number.isFinite(v))) continue;
+            let dot = 0;
+            let queryNorm = 0;
+            let referenceNorm = 0;
+            for (let i = 0; i < query.length; i += 1) {
+              const q = query[i] ?? 0;
+              const r = reference[i] ?? 0;
+              dot += q * r;
+              queryNorm += q * q;
+              referenceNorm += r * r;
+            }
+            const denom = Math.sqrt(queryNorm) * Math.sqrt(referenceNorm);
+            if (denom > 0) {
+              const score = dot / denom;
+              if (row.student_id === parsed.data.student_id) verifiedScore = Math.max(verifiedScore, score);
+              else otherScore = Math.max(otherScore, score);
+            }
           }
           if (enrolled.length < pageSize) break;
         }

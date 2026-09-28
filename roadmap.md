@@ -1,5 +1,6 @@
 ## Current request
 - [x] Improve All-in-One capture quality for distant faces and require three consistent live embeddings before access
+- [x] Keep cloud verification working beyond 1000 enrolled faces and isolate multi-camera confirmation
 - [x] Expand face guides on web, tablet, and installed kiosks; allow smaller distant faces without changing identity verification
 - [x] Stop unregistered people from being accepted as enrolled people across installed and web scanners
 - [x] Add a polished portrait layout for online and standalone kiosk screens
