@@ -224,6 +224,7 @@ async def kiosk_sync(request: Request, x_device_key: str | None = Header(None)):
             "student_id": face["student_id"],
             "embedding": face["embedding"],
             "geometry": face["geometry"],
+            "source": face["source"],
             "version": version,
         })
 

@@ -93,6 +93,7 @@ export const Route = createFileRoute("/api/public/kiosk/sync")({
             student_id: f.student_id,
             embedding: f.embedding,
             geometry: f.geometry ?? null,
+            source: f.source,
             version: versionOf(f),
           }));
 
