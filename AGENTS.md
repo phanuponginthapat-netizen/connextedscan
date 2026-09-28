@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Face recognition uses only manually enrolled/visitor face rows; attendance snapshots are evidence and must never become identity templates, preventing false-positive profile contamination.
+- Cloud attendance re-verifies the submitted 512-d ArcFace embedding against the claimed person before recording or opening the door, so a device key alone cannot assert identity.

@@ -1386,6 +1386,17 @@ def run_scan(image: str, direction: str | None = None, dry_run: bool = False):
         if sims:
             geometry_score = max(sims)
 
+    geometry_min = max(0.55, float(settings.get("geometry_min_score") or 0.55))
+    if geometry_score is not None and geometry_score < geometry_min:
+        _confirm.update(id=None, t=0, count=0)
+        return door_react({
+            "result": "denied",
+            "message": "สัดส่วนใบหน้าไม่ตรงกับข้อมูลที่ลงทะเบียน",
+            "speak": settings.get("voice_denied_text") or "ยืนยันตัวตนไม่สำเร็จ กรุณาลองใหม่",
+            "next_delay_seconds": delay,
+            "face_detection": visual,
+        })
+
     # Test mode: prove the match and the door reaction, record nothing.
     if dry_run:
         with lock:
