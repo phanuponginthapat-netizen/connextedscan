@@ -1,4 +1,5 @@
 ## Current request
+- [x] Expand face guides on web, tablet, and installed kiosks; allow smaller distant faces without changing identity verification
 - [x] Stop unregistered people from being accepted as enrolled people across installed and web scanners
 - [x] Add a polished portrait layout for online and standalone kiosk screens
 - [x] Add classroom attendance report dashboard with absent-name list to online and standalone systems

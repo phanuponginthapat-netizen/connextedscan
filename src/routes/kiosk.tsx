@@ -880,7 +880,7 @@ function Kiosk() {
             <FaceBoxOverlay boxes={[liveDetection.box]} frame={liveDetection.frame} mirrored={display.mirror} landmarks={liveDetection.landmarks} tech tone={guide === "multiple_faces" ? "bad" : "ok"} label={`${t("kiosk.guide_scanning")} ${scanPercent}%`} />
           ) : (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className={`relative aspect-square h-[62%] max-h-[34rem] rounded-3xl border ${guideColor} ${guide === "scanning" ? "animate-glow-pulse" : ""}`}>
+              <div className={`relative h-[min(72cqh,86cqw)] w-[min(72cqh,86cqw)] rounded-3xl border ${guideColor} ${guide === "scanning" ? "animate-glow-pulse" : ""}`}>
                 <span className="absolute -left-1 -top-1 size-12 rounded-tl-2xl border-l-4 border-t-4 border-current" />
                 <span className="absolute -right-1 -top-1 size-12 rounded-tr-2xl border-r-4 border-t-4 border-current" />
                 <span className="absolute -bottom-1 -left-1 size-12 rounded-bl-2xl border-b-4 border-l-4 border-current" />

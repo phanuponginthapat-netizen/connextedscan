@@ -1042,7 +1042,7 @@ function SettingsPage() {
                       onChange={(e) => set({ min_face_coverage: Number(e.target.value) })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      กันการสแกนจากระยะไกลเกินไป (แนะนำ 0.10)
+                      กันการสแกนจากระยะไกลเกินไป (แนะนำ 0.03)
                     </p>
                   </div>
                   <div className="space-y-1.5">
