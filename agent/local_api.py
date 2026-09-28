@@ -1343,6 +1343,16 @@ async def broadcast_media_upload(request: Request, x_local_token: str | None = H
     return {"ok": True}
 
 
+@router.patch("/api/local/broadcast-media/{item_id}")
+async def broadcast_media_update(item_id: str, request: Request, x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    body = await request.json()
+    if "volume" in body:
+        volume = max(0, min(100, int(body.get("volume") or 0)))
+        db.run("UPDATE broadcast_media SET volume = ? WHERE id = ?", (volume, item_id))
+    return {"ok": True}
+
+
 @router.delete("/api/local/broadcast-media/{item_id}")
 def broadcast_media_delete(item_id: str, x_local_token: str | None = Header(None)):
     require_admin(x_local_token)
