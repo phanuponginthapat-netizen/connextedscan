@@ -11,3 +11,4 @@
 
 - Face recognition uses only manually enrolled/visitor face rows; attendance snapshots are evidence and must never become identity templates, preventing false-positive profile contamination.
 - Cloud attendance re-verifies the submitted 512-d ArcFace embedding against the claimed person before recording or opening the door, so a device key alone cannot assert identity.
+- Standalone kiosk and local admin share the All-in-One blue/white/green visual language, with Sora-style headings and Manrope-style body text, so both modes feel like one product.
