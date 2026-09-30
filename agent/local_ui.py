@@ -112,7 +112,23 @@ let broadcastMedia = [], broadcastIndex = 0, broadcastTimer = null;
 let content = {};
 let busy = false, pausedUntil = 0;
 
+async function ipCameraStream(base) {
+  try {
+    const src = await (await fetch(base + '/camera/source', { cache: 'no-store' })).json();
+    if (!src.enabled) return null;
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.src = base + '/camera/stream.mjpg?t=' + Date.now();
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; setTimeout(bad, 15000); });
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || 1280; c.height = img.naturalHeight || 720;
+    const g = c.getContext('2d');
+    (function draw() { try { g.drawImage(img, 0, 0, c.width, c.height); } catch (e) {} requestAnimationFrame(draw); })();
+    return c.captureStream(15);
+  } catch (e) { return null; }
+}
 async function startCamera() {
+  const ip = await ipCameraStream('');
+  if (ip) { $('cam').srcObject = ip; return; }
   try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); }
   catch (e) { say('ไม่พบกล้อง กรุณาตรวจสายกล้องแล้วเปิดโปรแกรมใหม่', 'bad'); }
 }
