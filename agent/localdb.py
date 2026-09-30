@@ -94,6 +94,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "kiosk_recent_limit": 20,
     "kiosk_mirror": True,
     "kiosk_camera_rotate": 0,
+    "camera_url": "",
     "kiosk_show_clock": True,
     "kiosk_show_confidence": False,
     "kiosk_news_enabled": False,

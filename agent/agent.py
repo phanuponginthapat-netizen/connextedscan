@@ -1126,6 +1126,135 @@ def health():
 
 
 
+# -- IP / RTSP camera ---------------------------------------------------
+# The kiosk screen normally uses a USB webcam through the browser. When an
+# RTSP (or HTTP MJPEG) address is set, this program reads that camera and
+# re-serves it as MJPEG so the scan screen can use it like a webcam.
+CAMERA_FILE = os.path.join(CACHE_DIR, "camera.json")
+_ipcam: dict[str, Any] = {"url": "", "frame": None, "at": 0.0, "error": "", "thread": False}
+_ipcam_lock = threading.Lock()
+
+
+def _load_camera_url() -> str:
+    try:
+        with open(CAMERA_FILE, encoding="utf-8") as fh:
+            local = str(json.load(fh).get("url") or "").strip()
+    except Exception:  # noqa: BLE001
+        local = ""
+    if local:
+        return local
+    with lock:
+        return str(state["settings"].get("camera_url") or "").strip() if STANDALONE else ""
+
+
+def _valid_camera_url(url: str) -> bool:
+    return url == "" or url.lower().startswith(("rtsp://", "rtsps://", "http://", "https://"))
+
+
+def _ipcam_loop() -> None:
+    cap = None
+    opened = ""
+    while True:
+        url = _load_camera_url()
+        if not url:
+            if cap is not None:
+                cap.release()
+                cap, opened = None, ""
+            with _ipcam_lock:
+                _ipcam.update(url="", frame=None, error="")
+            time.sleep(2)
+            continue
+        if cap is None or opened != url:
+            if cap is not None:
+                cap.release()
+            os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp|stimeout;5000000")
+            cap = cv2.VideoCapture(url, cv2.CAP_FFMPEG)
+            try:
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            except Exception:  # noqa: BLE001
+                pass
+            opened = url
+            with _ipcam_lock:
+                _ipcam["url"] = url
+        ok, frame = cap.read() if cap.isOpened() else (False, None)
+        if not ok or frame is None:
+            with _ipcam_lock:
+                _ipcam["error"] = "เชื่อมต่อกล้อง IP ไม่ได้ กำลังลองใหม่"
+            cap.release()
+            cap = None
+            time.sleep(3)
+            continue
+        h, w = frame.shape[:2]
+        if w > 1280:
+            frame = cv2.resize(frame, (1280, int(h * 1280 / w)))
+        ok_jpg, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+        if ok_jpg:
+            with _ipcam_lock:
+                _ipcam.update(frame=buf.tobytes(), at=time.time(), error="")
+
+
+def _ensure_ipcam() -> None:
+    with _ipcam_lock:
+        if _ipcam["thread"]:
+            return
+        _ipcam["thread"] = True
+    threading.Thread(target=_ipcam_loop, daemon=True).start()
+
+
+def _mask(url: str) -> str:
+    if "@" in url and "://" in url:
+        scheme, rest = url.split("://", 1)
+        return f"{scheme}://***@{rest.split('@', 1)[1]}"
+    return url
+
+
+class CameraSource(BaseModel):
+    url: str = ""
+
+
+@app.get("/camera/source")
+def camera_source():
+    _ensure_ipcam()
+    url = _load_camera_url()
+    with _ipcam_lock:
+        live = _ipcam["frame"] is not None and time.time() - float(_ipcam["at"]) < 5
+        error = _ipcam["error"]
+    return {"enabled": bool(url), "url": _mask(url), "live": live, "error": error}
+
+
+@app.post("/camera/source")
+def set_camera_source(body: CameraSource):
+    url = body.url.strip()
+    if not _valid_camera_url(url):
+        return {"ok": False, "error": "ที่อยู่กล้องต้องขึ้นต้นด้วย rtsp:// หรือ http://"}
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(CAMERA_FILE, "w", encoding="utf-8") as fh:
+        json.dump({"url": url}, fh)
+    _ensure_ipcam()
+    return {"ok": True, "enabled": bool(url)}
+
+
+@app.get("/camera/stream.mjpg")
+def camera_stream():
+    from fastapi.responses import StreamingResponse
+
+    _ensure_ipcam()
+
+    def frames():
+        last = 0.0
+        while True:
+            with _ipcam_lock:
+                frame, at = _ipcam["frame"], float(_ipcam["at"])
+            if frame is None or at == last:
+                time.sleep(0.03)
+                continue
+            last = at
+            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n"
+
+    return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame",
+                             headers={"Cache-Control": "no-store"})
+
+
 _motion: dict[str, dict[str, Any]] = {}
 
 _clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))

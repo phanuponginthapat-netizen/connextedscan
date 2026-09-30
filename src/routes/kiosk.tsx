@@ -517,6 +517,24 @@ function Kiosk() {
     else setShowConfig(true);
   }, []);
 
+  const [ipCamInput, setIpCamInput] = useState("");
+  const [camSourceVersion, setCamSourceVersion] = useState(0);
+  const saveIpCamera = useCallback(async () => {
+    try {
+      const res = await fetch(`${agentUrl.replace(/\/$/, "")}/camera/source`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: ipCamInput.trim() }),
+      });
+      const d = (await res.json()) as { ok?: boolean; error?: string };
+      if (!d.ok) { setCamError(d.error ?? "ตั้งค่ากล้องไม่สำเร็จ"); return; }
+      setCamReady(false);
+      setCamSourceVersion((v) => v + 1);
+    } catch {
+      setCamError("ติดต่อโปรแกรมบนเครื่องไม่ได้ จึงตั้งกล้อง IP ไม่ได้");
+    }
+  }, [agentUrl, ipCamInput]);
+
   const openAgentLog = useCallback(async () => {
     const desktop = (window as unknown as { electronAPI?: FaceGateDesktopApi }).electronAPI;
     await desktop?.openAgentLog?.();
@@ -525,16 +543,55 @@ function Kiosk() {
 
   useEffect(() => {
     let stream: MediaStream | null = null;
-    navigator.mediaDevices
-      .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } })
-      .then((s) => {
-        stream = s;
-        if (videoRef.current) videoRef.current.srcObject = s;
-        setCamReady(true);
-      })
-      .catch(() => setCamError("เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้องแล้วรีเฟรชหน้าจอ"));
-    return () => stream?.getTracks().forEach((t) => t.stop());
-  }, []);
+    let cancelled = false;
+    let raf = 0;
+    const base = agentUrl.replace(/\/$/, "");
+    // IP / RTSP camera: the desktop program re-serves it as MJPEG; we paint it
+    // onto a canvas and feed that to the same <video> the scan loop reads.
+    const ipCamera = async (): Promise<MediaStream | null> => {
+      try {
+        const src = (await (await fetch(`${base}/camera/source`, { cache: "no-store" })).json()) as { enabled?: boolean };
+        if (!src.enabled) return null;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = `${base}/camera/stream.mjpg?t=${Date.now()}`;
+        await new Promise<void>((ok, bad) => {
+          img.onload = () => ok();
+          img.onerror = () => bad(new Error("ip camera"));
+          setTimeout(() => bad(new Error("timeout")), 15000);
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 1280;
+        canvas.height = img.naturalHeight || 720;
+        const g = canvas.getContext("2d");
+        const draw = () => {
+          try { g?.drawImage(img, 0, 0, canvas.width, canvas.height); } catch { /* frame not ready */ }
+          raf = requestAnimationFrame(draw);
+        };
+        draw();
+        return canvas.captureStream(15);
+      } catch {
+        return null;
+      }
+    };
+    (async () => {
+      const ip = await ipCamera();
+      const s = ip ?? (await navigator.mediaDevices
+        .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } })
+        .catch(() => null));
+      if (cancelled) { s?.getTracks().forEach((t) => t.stop()); return; }
+      if (!s) { setCamError("เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้องแล้วรีเฟรชหน้าจอ"); return; }
+      stream = s;
+      if (videoRef.current) videoRef.current.srcObject = s;
+      setCamError(null);
+      setCamReady(true);
+    })();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [agentUrl, camSourceVersion]);
 
   // Enter the scan screen only when everything the kiosk needs is ready.
   // On the desktop program the voice turns itself on; in a plain browser the
@@ -855,6 +912,11 @@ function Kiosk() {
             <Label>ที่อยู่โปรแกรมบนเครื่องนี้</Label>
             <Input value={agentUrl} onChange={(e) => { setAgentUrl(e.target.value); localStorage.setItem(AGENT_KEY, e.target.value); }} />
           </div>
+          <div className="flex-1">
+            <Label>กล้อง IP / RTSP (เว้นว่าง = เว็บแคม)</Label>
+            <Input value={ipCamInput} placeholder="rtsp://user:pass@192.168.1.64:554/stream1" onChange={(e) => setIpCamInput(e.target.value)} />
+          </div>
+          <Button variant="secondary" onClick={saveIpCamera}>ใช้กล้องนี้</Button>
           <Link to="/admin"><Button variant="secondary">หลังบ้าน</Button></Link>
         </div>
       )}
