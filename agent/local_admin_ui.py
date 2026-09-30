@@ -11,39 +11,39 @@ ADMIN_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FaceGate — ระบบหลังบ้านในเครื่อง</title>
 <style>
-  :root { --primary:#1d6fe0; --accent:#0ea5e9; --ink:#132a4f; --line:#e2e9f8; }
+  :root { --primary:#1677b8; --accent:#2397cf; --success:#16a36a; --ink:#263746; --line:#d7e5ee; --paper:#f7fafc; }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:#f4f8fe;
-    font-family:"IBM Plex Sans Thai","Noto Sans Thai","Segoe UI",system-ui,sans-serif; }
+  body { margin:0; color:var(--ink); background:var(--paper);
+    font-family:Manrope,"Noto Sans Thai","Segoe UI",system-ui,sans-serif; }
   a { color:var(--primary); }
-  .shell { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
-  aside { background:#fff; border-right:1px solid var(--line); padding:18px 14px; position:sticky; top:0; height:100vh; overflow:auto; }
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+  aside { background:linear-gradient(180deg,#0f5c94,var(--primary)); color:#fff; border-right:1px solid rgba(255,255,255,.14); padding:20px 14px; position:sticky; top:0; height:100vh; overflow:auto; box-shadow:10px 0 30px rgba(24,72,108,.12); }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
-  .brand img { width:40px; height:40px; border-radius:12px; object-fit:contain; }
+  .brand img { width:42px; height:42px; border-radius:10px; object-fit:contain; background:#fff;padding:3px; }
   .brand span { grid-area:auto; }
-  .brand b { font-size:1.05rem; display:block; } .brand small { color:#64748b; }
+  .brand b { font-family:Sora,"Noto Sans Thai",sans-serif;font-size:1.05rem; display:block; } .brand small { color:rgba(255,255,255,.68); }
   aside button { display:flex; align-items:center; gap:8px; width:100%; text-align:left; border:0;
-    background:transparent; padding:10px 12px; border-radius:12px; font:inherit; font-weight:600;
-    color:#334155; cursor:pointer; margin-bottom:2px; }
-  aside button:hover { background:#f1f6ff; }
-  aside button.on { background:linear-gradient(90deg,var(--primary),var(--accent)); color:#fff; }
-  main { padding:22px 26px 60px; }
+    background:transparent; padding:10px 12px; border-radius:8px; font:inherit; font-weight:600;
+    color:rgba(255,255,255,.78); cursor:pointer; margin-bottom:2px;transition:.18s ease; }
+  aside button:hover { background:rgba(255,255,255,.1);color:#fff; }
+  aside button.on { background:#fff; color:var(--primary);box-shadow:0 8px 18px rgba(3,48,80,.2); }
+  main { min-width:0;padding:24px 28px 60px; }
   .topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
-  h1 { font-size:1.35rem; margin:0; }
+  h1,h2,h3 { font-family:Sora,"Noto Sans Thai",sans-serif; } h1 { font-size:1.42rem; margin:0; }
   .sub { color:#64748b; font-size:.88rem; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:20px;
-    margin-bottom:18px; box-shadow:0 10px 30px rgba(20,60,140,.05); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px;
+    margin-bottom:18px; box-shadow:0 12px 30px -24px rgba(20,60,100,.45); }
   .card h3 { margin:0 0 12px; font-size:1.02rem; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
   .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
   label { display:block; font-size:.8rem; font-weight:700; color:#475569; margin-bottom:4px; }
-  input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:12px;
+  input, select, textarea { width:100%; padding:10px 11px; border:1px solid #c5d5df; border-radius:8px;
     font:inherit; background:#fff; }
   input[type=color] { padding:3px; height:40px; }
-  .btn { border:0; cursor:pointer; font:inherit; font-weight:700; padding:10px 18px; border-radius:999px;
-    background:linear-gradient(90deg,var(--primary),var(--accent)); color:#fff;
-    box-shadow:0 10px 22px rgba(29,111,224,.25); }
+  .btn { border:0; cursor:pointer; font:inherit; font-weight:700; padding:10px 18px; border-radius:8px;
+    background:var(--primary); color:#fff;
+    box-shadow:0 9px 20px rgba(22,119,184,.2); }
   .btn.ghost { background:#fff; color:var(--ink); border:1px solid #cbd5e1; box-shadow:none; }
   .btn.danger { background:#dc2626; box-shadow:none; padding:7px 14px; }
   .btn.sm { padding:6px 13px; font-size:.85rem; }
@@ -52,11 +52,11 @@ ADMIN_HTML = r"""<!doctype html>
   th, td { padding:9px 8px; border-bottom:1px solid #eff3fc; }
   tbody tr:hover { background:#f8fbff; }
   .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
-  .kpi div { background:linear-gradient(180deg,#f7fbff,#eef5ff); border:1px solid var(--line);
-    border-radius:18px; padding:16px; }
+  .kpi div { background:var(--paper); border:1px solid var(--line);border-top:3px solid var(--accent);
+    border-radius:9px; padding:16px; }
   .kpi b { display:block; font-size:2rem; color:var(--primary); }
   .kpi span { font-size:.82rem; color:#64748b; }
-  .pill { font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:999px; background:#e0edff; color:#14428e; }
+  .pill { font-size:.72rem; font-weight:700; padding:4px 9px; border-radius:6px; background:#e0eff8; color:#0f5c94; }
   .pill.bad { background:#fee2e2; color:#7f1d1d; } .pill.good { background:#dcfce7; color:#14532d; }
   .msg { padding:10px 14px; border-radius:12px; background:#e6f0ff; font-size:.9rem; margin-top:10px; }
   .msg.bad { background:#fee2e2; } .msg.good { background:#dcfce7; }
@@ -67,6 +67,7 @@ ADMIN_HTML = r"""<!doctype html>
   .hide { display:none !important; }
   .gate { max-width:420px; margin:12vh auto; }
   textarea { min-height:150px; font-family:ui-monospace,monospace; font-size:.85rem; }
+  @media(max-width:820px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto}.brand{margin-bottom:10px}#menu{display:flex;gap:6px;overflow:auto;padding-bottom:4px}aside button{width:auto;min-width:max-content;margin:0}main{padding:18px 14px 50px}}
   @media print { aside, .topbar, .noprint { display:none !important; } .shell { display:block; } }
 </style>
 </head>

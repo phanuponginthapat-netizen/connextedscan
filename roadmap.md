@@ -17,3 +17,4 @@
 
 - [x] Add multi-file broadcast media, student/staff attendance breakdown, and larger portrait scan guidance
 - [x] All-in-One auto-refresh: apply downloaded updates immediately at startup and check every 5 minutes
+- [x] Restyle the Standalone kiosk and local admin to match the selected All-in-One blue, white, and green visual system
