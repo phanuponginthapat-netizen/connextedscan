@@ -27,6 +27,7 @@ const nav = [
   { to: "/admin/audit", key: "nav.audit", icon: ShieldCheck },
   { to: "/admin/certificate", key: "nav.certificate", icon: FileCheck2 },
   { to: "/admin/notifications", key: "nav.notifications", icon: BellRing },
+  { to: "/admin/leads", key: "nav.leads", icon: Users },
   { to: "/admin/settings", key: "nav.settings", icon: Settings },
 ];
 

@@ -246,6 +246,42 @@ export type Database = {
         }
         Relationships: []
       }
+      investor_leads: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          interest: string
+          message: string | null
+          organization: string | null
+          phone: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          interest?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          interest?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       kiosk_live_frames: {
         Row: {
           device_id: string
