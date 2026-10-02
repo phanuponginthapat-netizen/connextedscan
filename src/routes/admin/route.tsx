@@ -28,6 +28,7 @@ const nav = [
   { to: "/admin/certificate", key: "nav.certificate", icon: FileCheck2 },
   { to: "/admin/notifications", key: "nav.notifications", icon: BellRing },
   { to: "/admin/leads", key: "nav.leads", icon: Users },
+  { to: "/admin/licenses", key: "nav.licenses", icon: FileCheck2 },
   { to: "/admin/settings", key: "nav.settings", icon: Settings },
 ];
 

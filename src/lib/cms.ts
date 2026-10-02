@@ -144,6 +144,7 @@ export const CMS_GROUPS: CmsGroup[] = [
       { key: "nav.cms", label: "เมนู – จัดการเนื้อหา", default: "จัดการเนื้อหา" },
       { key: "nav.settings", label: "เมนู – ตั้งค่า", default: "ตั้งค่า" },
       { key: "nav.leads", label: "เมนู – ผู้สนใจสนับสนุน", default: "ผู้สนใจสนับสนุน" },
+      { key: "nav.licenses", label: "เมนู – รหัสใบอนุญาต", default: "รหัสใบอนุญาต" },
       { key: "action.back", label: "ปุ่ม – ย้อนกลับ", default: "ย้อนกลับ" },
       { key: "action.forward", label: "ปุ่ม – ไปต่อ", default: "ไปต่อ" },
       { key: "action.dashboard", label: "ปุ่ม – หน้าภาพรวม", default: "หน้าภาพรวม" },
