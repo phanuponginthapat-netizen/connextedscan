@@ -117,8 +117,18 @@ if STANDALONE:
     def visit_screen():  # visitor self-registration (opened from the kiosk QR code)
         return HTMLResponse(local_ui.VISIT_HTML)
 
+    @app.get("/setup")
+    def setup_screen():  # first-run wizard: license, school, admin, camera, door
+        import local_setup_ui
+
+        return HTMLResponse(local_setup_ui.SETUP_HTML)
+
     @app.get("/")
     def home_screen():
+        import localdb
+
+        if not localdb.kv_get("setup_done", False):
+            return RedirectResponse("/setup")
         return RedirectResponse("/kiosk")
 
 
