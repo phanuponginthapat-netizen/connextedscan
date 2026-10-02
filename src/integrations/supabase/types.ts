@@ -314,6 +314,39 @@ export type Database = {
           },
         ]
       }
+      licenses: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          edition: string
+          expires_on: string
+          id: string
+          license_key: string
+          note: string | null
+          school_name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          edition?: string
+          expires_on: string
+          id?: string
+          license_key: string
+          note?: string | null
+          school_name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          edition?: string
+          expires_on?: string
+          id?: string
+          license_key?: string
+          note?: string | null
+          school_name?: string
+        }
+        Relationships: []
+      }
       notification_logs: {
         Row: {
           channel: string

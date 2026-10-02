@@ -225,6 +225,13 @@
       "when": 1790931500499,
       "tag": "0031_investor_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1790942218211,
+      "tag": "0032_create_licenses",
+      "breakpoints": true
     }
   ]
 }

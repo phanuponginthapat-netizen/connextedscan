@@ -23,6 +23,7 @@ jobs:
         shell: pwsh
         env:
           CI: "false"
+          FACEGATE_VERSION: ${{ inputs.version }}
         run: powershell -ExecutionPolicy Bypass -File bundle/build-windows-bundle.ps1
       - name: Show output
         if: always()
@@ -31,17 +32,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FaceGate-AllInOne-windows-x64
-          path: bundle/dist/FaceGate-AllInOne-windows-x64.zip
+          path: |
+            bundle/dist/FaceGate-AllInOne-windows-x64.zip
+            bundle/dist/FaceGate-AllInOne-Setup-*.exe
           retention-days: 14
       - name: Build standalone (offline, no central server)
         shell: pwsh
         env:
           CI: "false"
+          FACEGATE_VERSION: ${{ inputs.version }}
         run: powershell -ExecutionPolicy Bypass -File bundle/build-windows-bundle.ps1 -Standalone
       - uses: actions/upload-artifact@v4
         with:
           name: FaceGate-Standalone-windows-x64
-          path: bundle/dist/FaceGate-Standalone-windows-x64.zip
+          path: |
+            bundle/dist/FaceGate-Standalone-windows-x64.zip
+            bundle/dist/FaceGate-Standalone-Setup-*.exe
           retention-days: 14
 
   linux:
@@ -59,6 +65,7 @@ jobs:
       - name: Build offline bundle
         env:
           CI: "false"
+          FACEGATE_VERSION: ${{ inputs.version }}
         run: bash bundle/build-linux-bundle.sh
       - name: Show output
         if: always()
@@ -66,17 +73,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FaceGate-AllInOne-linux-x64
-          path: bundle/dist/FaceGate-AllInOne-linux-x64.tar.gz
+          path: |
+            bundle/dist/FaceGate-AllInOne-linux-x64.tar.gz
+            bundle/dist/FaceGate-AllInOne-linux-amd64.deb
           retention-days: 14
       - name: Build standalone (offline, no central server)
         env:
           CI: "false"
           STANDALONE: "1"
+          FACEGATE_VERSION: ${{ inputs.version }}
         run: bash bundle/build-linux-bundle.sh
       - uses: actions/upload-artifact@v4
         with:
           name: FaceGate-Standalone-linux-x64
-          path: bundle/dist/FaceGate-Standalone-linux-x64.tar.gz
+          path: |
+            bundle/dist/FaceGate-Standalone-linux-x64.tar.gz
+            bundle/dist/FaceGate-Standalone-linux-amd64.deb
           retention-days: 14
 
   release:
@@ -93,7 +105,7 @@ jobs:
         id: collect
         run: |
           mkdir -p release
-          find downloaded -type f \( -name "*.zip" -o -name "*.tar.gz" \) -exec cp {} release/ \;
+          find downloaded -type f \( -name "*.zip" -o -name "*.tar.gz" -o -name "*.exe" -o -name "*.deb" \) -exec cp {} release/ \;
           ls -lh release
           test -n "$(ls -A release)" || { echo "no bundle files were built"; exit 1; }
       - name: Publish GitHub Release
@@ -104,6 +116,8 @@ jobs:
           body: |
             ไฟล์ติดตั้ง FaceGate แบบครบชุด (ไม่ต้องโหลดอะไรเพิ่มหลังติดตั้ง)
 
+            - แนะนำ Windows: `FaceGate-AllInOne-Setup-<เวอร์ชัน>.exe` / `FaceGate-Standalone-Setup-<เวอร์ชัน>.exe` → ดับเบิลคลิก กด Next
+            - แนะนำ Linux: `sudo apt install ./FaceGate-<รุ่น>-linux-amd64.deb`
             - Windows: `FaceGate-AllInOne-windows-x64.zip` → แตกไฟล์ → ดับเบิลคลิก `ติดตั้ง-FaceGate.bat`
             - Linux: `FaceGate-AllInOne-linux-x64.tar.gz` → แตกไฟล์ → `bash install.sh`
 

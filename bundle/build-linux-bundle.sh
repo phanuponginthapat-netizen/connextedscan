@@ -91,5 +91,10 @@ echo "[5/5] compressing"
 CURRENT_STEP="compressing final archive"
 tar czf "$OUT/$ARCHIVE_NAME" -C "$WORK/packaged" "FaceGate-linux-x64"
 test -s "$OUT/$ARCHIVE_NAME"
+CURRENT_STEP="building .deb package"
+if command -v dpkg-deb >/dev/null 2>&1; then
+  if [ "$STANDALONE" = "1" ]; then EDITION=Standalone; else EDITION=AllInOne; fi
+  bash "$ROOT/bundle/build-deb.sh" "$APP" "${FACEGATE_VERSION:-1.6.0}" "$EDITION"
+fi
 CURRENT_STEP="complete"
 echo "done -> $OUT/$ARCHIVE_NAME"

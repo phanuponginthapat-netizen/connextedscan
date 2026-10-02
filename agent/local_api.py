@@ -1930,3 +1930,53 @@ def json_error(status: int, detail: str) -> JSONResponse:
 
 def html(page: str) -> HTMLResponse:
     return HTMLResponse(page)
+
+
+# --------------------------------------------- license + first-run wizard
+
+
+def license_state() -> dict:
+    import facegate_license
+
+    key = db.kv_get("license_key", "") or ""
+    if not key:
+        return {"has_key": False, "valid": False, "expired": False, "error": None,
+                "setup_done": bool(db.kv_get("setup_done", False))}
+    state = facegate_license.verify(key, db.get_settings().get("school_name"))
+    state["has_key"] = True
+    state["setup_done"] = bool(db.kv_get("setup_done", False))
+    return state
+
+
+@router.get("/api/public/license")
+def license_public():
+    s = license_state()
+    return {k: s.get(k) for k in ("has_key", "valid", "expired", "expires", "school", "edition", "error", "setup_done")}
+
+
+@router.post("/api/local/setup/license")
+async def setup_license(request: Request, x_local_token: str | None = Header(None)):
+    # Before the first admin password exists the wizard may set the key freely;
+    # afterwards only a signed-in admin can change it.
+    if db.admin_configured() and db.kv_get("setup_done", False):
+        require_admin(x_local_token)
+    import facegate_license
+
+    body = await request.json()
+    key = str(body.get("license_key") or "").strip()
+    state = facegate_license.verify(key)
+    if not state["valid"]:
+        raise HTTPException(status_code=400, detail=state["error"] or "รหัสใบอนุญาตไม่ถูกต้อง")
+    db.kv_set("license_key", key)
+    # The license names the school, so adopt it as the school name.
+    db.save_settings({"school_name": state["school"]})
+    db.add_audit("บันทึกรหัสใบอนุญาต", state["school"] or "")
+    return state
+
+
+@router.post("/api/local/setup/done")
+def setup_done(x_local_token: str | None = Header(None)):
+    require_admin(x_local_token)
+    db.kv_set("setup_done", True)
+    db.add_audit("ตั้งค่าครั้งแรกเสร็จ", "setup")
+    return {"ok": True}

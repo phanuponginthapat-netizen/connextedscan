@@ -150,6 +150,19 @@ function DownloadPage() {
           การสแกนใบหน้าทำงานผ่านโปรแกรมที่ติดตั้งบนเครื่องตู้สแกนเท่านั้น เพื่อความแม่นยำและความเร็ว
           เลือกไฟล์ติดตั้งตามระบบปฏิบัติการของเครื่อง
         </p>
+        <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
+          <div className="rounded-2xl border border-sky-100 bg-white p-4">
+            <p className="font-display font-bold">All-in-One</p>
+            <p className="text-sm text-slate-500">ต่ออินเทอร์เน็ต ใช้หลังบ้านออนไลน์ ดูได้หลายตู้หลายที่</p>
+          </div>
+          <div className="rounded-2xl border border-sky-100 bg-white p-4">
+            <p className="font-display font-bold">Standalone</p>
+            <p className="text-sm text-slate-500">จบในเครื่อง ไม่ต้องใช้เน็ต มีตัวช่วยตั้งค่าครั้งแรกและรหัสใบอนุญาต</p>
+          </div>
+        </div>
+        <Button asChild variant="outline" className="mt-5 rounded-full">
+          <Link to="/guide">อ่านคู่มือติดตั้ง (พิมพ์เป็น PDF ได้)</Link>
+        </Button>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 pb-10">

@@ -135,6 +135,17 @@ if ($Standalone) {
 Copy-Item (Join-Path $root "electron\install.ps1") $appDir -Force
 Get-ChildItem (Join-Path $root "electron") -Filter "*FaceGate.bat" | Copy-Item -Destination $appDir -Force
 
+# ---------- 5a. Setup.exe (Inno Setup) ----------
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($iscc) {
+    $edition = if ($Standalone) { "Standalone" } else { "AllInOne" }
+    $ver = if ($env:FACEGATE_VERSION) { $env:FACEGATE_VERSION } else { "1.6.0" }
+    & $iscc "/DAppVersion=$ver" "/DEdition=$edition" "/DSourceDir=$appDir" (Join-Path $root "bundle\facegate-setup.iss")
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+} else {
+    Write-Host "Inno Setup not found -- skipping Setup.exe" -ForegroundColor DarkYellow
+}
+
 # ---------- 5. zip ----------
 Write-Host "[5/5] compressing" -ForegroundColor Yellow
 $zip = Join-Path $out $archiveName
