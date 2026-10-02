@@ -14,6 +14,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as KioskRouteImport } from './routes/kiosk'
+import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as TabletRouteImport } from './routes/tablet'
 import { Route as VisitRouteImport } from './routes/visit'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -25,6 +26,7 @@ import { Route as AdminCmsRouteImport } from './routes/admin/cms'
 import { Route as AdminDoorRouteImport } from './routes/admin/door'
 import { Route as AdminHealthRouteImport } from './routes/admin/health'
 import { Route as AdminInstallRouteImport } from './routes/admin/install'
+import { Route as AdminLeadsRouteImport } from './routes/admin/leads'
 import { Route as AdminLiveRouteImport } from './routes/admin/live'
 import { Route as AdminMonthlyRouteImport } from './routes/admin/monthly'
 import { Route as AdminNotificationsRouteImport } from './routes/admin/notifications'
@@ -81,6 +83,11 @@ const KioskRoute = KioskRouteImport.update({
   path: '/kiosk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PitchRoute = PitchRouteImport.update({
+  id: '/pitch',
+  path: '/pitch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabletRoute = TabletRouteImport.update({
   id: '/tablet',
   path: '/tablet',
@@ -134,6 +141,11 @@ const AdminHealthRoute = AdminHealthRouteImport.update({
 const AdminInstallRoute = AdminInstallRouteImport.update({
   id: '/install',
   path: '/install',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLeadsRoute = AdminLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminLiveRoute = AdminLiveRouteImport.update({
@@ -300,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
   '/kiosk': typeof KioskRoute
+  '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
   '/visit': typeof VisitRoute
   '/admin/attendance': typeof AdminAttendanceRoute
@@ -310,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/admin/door': typeof AdminDoorRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/install': typeof AdminInstallRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/live': typeof AdminLiveRoute
   '/admin/monthly': typeof AdminMonthlyRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -347,6 +361,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
   '/kiosk': typeof KioskRoute
+  '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
   '/visit': typeof VisitRoute
   '/admin/attendance': typeof AdminAttendanceRoute
@@ -357,6 +372,7 @@ export interface FileRoutesByTo {
   '/admin/door': typeof AdminDoorRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/install': typeof AdminInstallRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/live': typeof AdminLiveRoute
   '/admin/monthly': typeof AdminMonthlyRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -396,6 +412,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
   '/kiosk': typeof KioskRoute
+  '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
   '/visit': typeof VisitRoute
   '/admin/attendance': typeof AdminAttendanceRoute
@@ -406,6 +423,7 @@ export interface FileRoutesById {
   '/admin/door': typeof AdminDoorRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/install': typeof AdminInstallRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/live': typeof AdminLiveRoute
   '/admin/monthly': typeof AdminMonthlyRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -446,6 +464,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/download'
     | '/kiosk'
+    | '/pitch'
     | '/tablet'
     | '/visit'
     | '/admin/attendance'
@@ -456,6 +475,7 @@ export interface FileRouteTypes {
     | '/admin/door'
     | '/admin/health'
     | '/admin/install'
+    | '/admin/leads'
     | '/admin/live'
     | '/admin/monthly'
     | '/admin/notifications'
@@ -493,6 +513,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/download'
     | '/kiosk'
+    | '/pitch'
     | '/tablet'
     | '/visit'
     | '/admin/attendance'
@@ -503,6 +524,7 @@ export interface FileRouteTypes {
     | '/admin/door'
     | '/admin/health'
     | '/admin/install'
+    | '/admin/leads'
     | '/admin/live'
     | '/admin/monthly'
     | '/admin/notifications'
@@ -541,6 +563,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/download'
     | '/kiosk'
+    | '/pitch'
     | '/tablet'
     | '/visit'
     | '/admin/attendance'
@@ -551,6 +574,7 @@ export interface FileRouteTypes {
     | '/admin/door'
     | '/admin/health'
     | '/admin/install'
+    | '/admin/leads'
     | '/admin/live'
     | '/admin/monthly'
     | '/admin/notifications'
@@ -590,6 +614,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DownloadRoute: typeof DownloadRoute
   KioskRoute: typeof KioskRoute
+  PitchRoute: typeof PitchRoute
   TabletRoute: typeof TabletRoute
   VisitRoute: typeof VisitRoute
   ApiPublicAdminAttendanceDeleteRoute: typeof ApiPublicAdminAttendanceDeleteRoute
@@ -649,6 +674,13 @@ declare module '@tanstack/react-router' {
       path: '/kiosk'
       fullPath: '/kiosk'
       preLoaderRoute: typeof KioskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pitch': {
+      id: '/pitch'
+      path: '/pitch'
+      fullPath: '/pitch'
+      preLoaderRoute: typeof PitchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tablet': {
@@ -726,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/install'
       fullPath: '/admin/install'
       preLoaderRoute: typeof AdminInstallRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/leads': {
+      id: '/admin/leads'
+      path: '/leads'
+      fullPath: '/admin/leads'
+      preLoaderRoute: typeof AdminLeadsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/live': {
@@ -950,6 +989,7 @@ interface AdminRouteRouteChildren {
   AdminDoorRoute: typeof AdminDoorRoute
   AdminHealthRoute: typeof AdminHealthRoute
   AdminInstallRoute: typeof AdminInstallRoute
+  AdminLeadsRoute: typeof AdminLeadsRoute
   AdminLiveRoute: typeof AdminLiveRoute
   AdminMonthlyRoute: typeof AdminMonthlyRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
@@ -972,6 +1012,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminDoorRoute: AdminDoorRoute,
   AdminHealthRoute: AdminHealthRoute,
   AdminInstallRoute: AdminInstallRoute,
+  AdminLeadsRoute: AdminLeadsRoute,
   AdminLiveRoute: AdminLiveRoute,
   AdminMonthlyRoute: AdminMonthlyRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
@@ -995,6 +1036,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DownloadRoute: DownloadRoute,
   KioskRoute: KioskRoute,
+  PitchRoute: PitchRoute,
   TabletRoute: TabletRoute,
   VisitRoute: VisitRoute,
   ApiPublicAdminAttendanceDeleteRoute: ApiPublicAdminAttendanceDeleteRoute,
