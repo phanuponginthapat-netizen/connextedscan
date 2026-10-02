@@ -46,7 +46,7 @@ function Pitch() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent): Promise<unknown> {
     e.preventDefault();
     const parsed = leadSchema.safeParse(form);
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "ข้อมูลไม่ครบ");
