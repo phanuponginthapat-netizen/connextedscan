@@ -1,4 +1,4 @@
-; FaceGate Windows installer (Inno Setup 6)
+﻿; FaceGate Windows installer (Inno Setup 6)
 ; Build: iscc /DAppVersion=1.6.0 /DEdition=Standalone /DSourceDir=<packaged app dir> bundle\facegate-setup.iss
 #ifndef AppVersion
   #define AppVersion "1.6.0"
@@ -24,7 +24,6 @@ DisableProgramGroupPage=yes
 LicenseFile=license-th.txt
 OutputDir=dist
 OutputBaseFilename=FaceGate-{#Edition}-Setup-{#AppVersion}
-SetupIconFile=
 UninstallDisplayIcon={app}\FaceGate.exe
 UninstallDisplayName=FaceGate {#Edition}
 Compression=lzma2/fast

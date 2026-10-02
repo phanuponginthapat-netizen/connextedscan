@@ -33,7 +33,7 @@ Type=Application
 Name=FaceGate
 Comment=FaceGate $EDITION
 Exec=/usr/bin/facegate
-Icon=/opt/facegate/resources/app/public/favicon.ico
+Icon=camera-web
 Terminal=false
 Categories=Education;Office;"
 echo "$DESKTOP" > "$STAGE/usr/share/applications/facegate.desktop"
