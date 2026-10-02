@@ -127,7 +127,7 @@ if STANDALONE:
     def home_screen():
         import localdb
 
-        if not localdb.kv_get("setup_done", False):
+        if not localdb.kv_get("setup_done", False) and not localdb.admin_configured():
             return RedirectResponse("/setup")
         return RedirectResponse("/kiosk")
 
