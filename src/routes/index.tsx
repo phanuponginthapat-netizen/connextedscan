@@ -122,6 +122,9 @@ function Landing() {
           </div>
 
           <nav className="hidden items-center gap-1 rounded-full bg-sky-50 p-1 text-sm font-medium text-slate-600 md:flex">
+            <Link to="/pitch" className="rounded-full px-4 py-1.5 transition-colors hover:bg-white hover:text-[#1d6fe0] hover:shadow-sm">
+              ร่วมสนับสนุน
+            </Link>
             <a href="#features" className="rounded-full px-4 py-1.5 transition-colors hover:bg-white hover:text-[#1d6fe0] hover:shadow-sm">
               ฟีเจอร์
             </a>
