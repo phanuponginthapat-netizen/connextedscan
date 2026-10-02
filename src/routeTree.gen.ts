@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DownloadRouteImport } from './routes/download'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as KioskRouteImport } from './routes/kiosk'
 import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as TabletRouteImport } from './routes/tablet'
@@ -77,6 +78,11 @@ const AuthRoute = AuthRouteImport.update({
 const DownloadRoute = DownloadRouteImport.update({
   id: '/download',
   path: '/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KioskRoute = KioskRouteImport.update({
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
+  '/guide': typeof GuideRoute
   '/kiosk': typeof KioskRoute
   '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
@@ -367,6 +374,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
+  '/guide': typeof GuideRoute
   '/kiosk': typeof KioskRoute
   '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
@@ -419,6 +427,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/download': typeof DownloadRoute
+  '/guide': typeof GuideRoute
   '/kiosk': typeof KioskRoute
   '/pitch': typeof PitchRoute
   '/tablet': typeof TabletRoute
@@ -472,6 +481,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/download'
+    | '/guide'
     | '/kiosk'
     | '/pitch'
     | '/tablet'
@@ -522,6 +532,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/download'
+    | '/guide'
     | '/kiosk'
     | '/pitch'
     | '/tablet'
@@ -573,6 +584,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/download'
+    | '/guide'
     | '/kiosk'
     | '/pitch'
     | '/tablet'
@@ -625,6 +637,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DownloadRoute: typeof DownloadRoute
+  GuideRoute: typeof GuideRoute
   KioskRoute: typeof KioskRoute
   PitchRoute: typeof PitchRoute
   TabletRoute: typeof TabletRoute
@@ -679,6 +692,13 @@ declare module '@tanstack/react-router' {
       path: '/download'
       fullPath: '/download'
       preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kiosk': {
@@ -1056,6 +1076,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DownloadRoute: DownloadRoute,
+  GuideRoute: GuideRoute,
   KioskRoute: KioskRoute,
   PitchRoute: PitchRoute,
   TabletRoute: TabletRoute,
