@@ -424,6 +424,25 @@ setInterval(tick, 150); setInterval(loadRecent, 15000); setInterval(loadStats, 6
 setInterval(applySaver, 5000);
 setInterval(clock, 1000); setInterval(loadBrand, 120000);
 </script>
+<div id="licBanner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#B7791F;color:#fff;font:600 15px Manrope,'Noto Sans Thai',sans-serif;text-align:center;padding:8px 12px"></div>
+<script>
+async function checkLicense(){
+  try{
+    const s = await fetch('/local/api/public/license').then(r=>r.json());
+    if(!s.setup_done && !s.has_key){
+      const st = await fetch('/local/api/local/auth/status').then(r=>r.json());
+      if(!st.configured){ location.href='/setup'; return; }
+    }
+    const b = document.getElementById('licBanner');
+    let t = '';
+    if(!s.has_key) t = 'ยังไม่ได้ใส่รหัสใบอนุญาต — ระบบยังสแกนได้ตามปกติ กรุณาติดต่อผู้จำหน่าย';
+    else if(!s.valid) t = (s.error || 'รหัสใบอนุญาตไม่ถูกต้อง') + ' — ระบบยังสแกนได้ตามปกติ';
+    else if(s.expired) t = 'ใบอนุญาตหมดอายุแล้ว — ระบบยังสแกนได้และข้อมูลไม่หาย กรุณาต่ออายุ';
+    b.textContent = t; b.style.display = t ? 'block' : 'none';
+  }catch(e){}
+}
+checkLicense(); setInterval(checkLicense, 3600000);
+</script>
 </body>
 </html>
 """
