@@ -19,6 +19,6 @@
 - [x] All-in-One auto-refresh: apply downloaded updates immediately at startup and check every 5 minutes
 - [x] Restyle the Standalone kiosk and local admin to match the selected All-in-One blue, white, and green visual system
 - [x] Pitch page /pitch with investor lead form and admin leads list (round 1)
-- [ ] Round 2: Windows Setup.exe (Inno Setup) + Linux .deb installer
-- [ ] Round 3: First-run setup wizard + offline-verifiable license keys
-- [ ] Round 4: Redesigned download page + printable installation guide
+- [x] Round 2: Windows Setup.exe (Inno Setup) + Linux .deb installer
+- [x] Round 3: First-run setup wizard + offline-verifiable license keys
+- [x] Round 4: Redesigned download page + printable installation guide
