@@ -46,10 +46,10 @@ function Pitch() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  async function submit(e: React.FormEvent): Promise<unknown> {
+  async function submit(e: React.FormEvent): Promise<void> {
     e.preventDefault();
     const parsed = leadSchema.safeParse(form);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "ข้อมูลไม่ครบ");
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "ข้อมูลไม่ครบ"); return; }
     setSending(true);
     const d = parsed.data;
     const { error } = await supabase.from("investor_leads").insert({
@@ -57,7 +57,7 @@ function Pitch() {
       organization: d.organization || null, phone: d.phone || null, message: d.message || null,
     });
     setSending(false);
-    if (error) return toast.error("ส่งไม่สำเร็จ กรุณาลองใหม่");
+    if (error) { toast.error("ส่งไม่สำเร็จ กรุณาลองใหม่"); return; }
     setDone(true);
   }
 
