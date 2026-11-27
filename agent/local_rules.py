@@ -118,3 +118,11 @@ def is_early_leave(settings: dict[str, Any], minutes: int, direction: str) -> bo
     if direction != "out" or is_checkin_only(settings) or not before:
         return False
     return minutes < time_to_minutes(before)
+
+
+def bangkok_datetime(stamp: str) -> _dt.datetime:
+    """Convert a stored UTC ISO timestamp to Thailand time."""
+    value = _dt.datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=_dt.timezone.utc)
+    return value.astimezone(BANGKOK)

@@ -114,7 +114,7 @@ ADMIN_HTML = r"""<!doctype html>
 const $ = (s) => document.querySelector(s);
 let TOKEN = localStorage.getItem('facegate_token') || '';
 let TAB = location.hash.slice(1) || 'overview';
-let renderSequence = 0, refreshTimer = null;
+let renderSequence = 0, refreshTimer = null, renderRunning = false, renderAgain = false;
 const TABS = [
   ['overview', '📊 ภาพรวม', 'ภาพรวมวันนี้', 'สรุปการมาโรงเรียนวันนี้'],
   ['people', '👥 นักเรียน', 'รายชื่อนักเรียน', ''],
@@ -193,6 +193,8 @@ async function loadBrand() {
 }
 
 async function render() {
+  if(renderRunning){renderAgain=true;return;}
+  renderRunning=true;
   clearTimeout(refreshTimer);
   if (typeof stopLive === 'function') stopLive();
   closeBig();
@@ -212,6 +214,7 @@ async function render() {
     if(['overview','health'].includes(TAB)) refreshTimer=setTimeout(()=>render(),15000);
   }
   catch (e) { view.innerHTML = `<div class="card msg bad">${esc(e.message)}</div>`; }
+  finally {renderRunning=false;if(renderAgain){renderAgain=false;render();}}
 }
 
 /* ---------------------------------------------------------------- overview */
@@ -381,7 +384,7 @@ function fillPeople() {
   loadFaces();
 }
 async function camOn() {
-  try { $('#e_cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640 } }); }
+  try { window.__camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640 } }); $('#e_cam').srcObject = window.__camStream; }
   catch (e) { $('#e_msg').className = 'msg bad'; $('#e_msg').textContent = 'เปิดกล้องไม่ได้'; }
 }
 function grab(video) {
@@ -717,9 +720,17 @@ function syncScanFields(){const only=$('#s_checkin_only_mode').checked;['checkin
 async function loadBroadcast() {
   const box = $('#broadcast_list'); if (!box) return;
   const data = await api('/api/local/broadcast-media');
-  box.innerHTML = (data.items || []).map((item) => `<div class="card" style="margin:0"><b>${esc(item.title || 'สื่อประชาสัมพันธ์')}</b><p class="sub">${item.media_type === 'video' ? 'วิดีโอ' : 'รูปภาพ'}</p>${item.media_type === 'video' ? `<label class="sub" style="display:flex;align-items:center;gap:8px">ระดับเสียง <input type="range" min="0" max="100" step="5" value="${item.volume ?? 30}" style="flex:1" onmouseup="setBroadcastVolume('${item.id}', this.value)" ontouchend="setBroadcastVolume('${item.id}', this.value)"> <span>${item.volume ?? 30}%</span></label>` : ''}<button class="btn danger" onclick="deleteBroadcast('${item.id}')">ลบ</button></div>`).join('') || '<p class="hint">ยังไม่มีสื่อ หน้าพักจะแสดงชื่อโรงเรียนและสถิติ</p>';
+  box.innerHTML = (data.items || []).map(item => `<article class="mediaItem" style="border:1px solid var(--line);border-radius:8px;padding:14px">
+    ${item.media_type==='image'?`<img src="${esc(item.url)}" alt="" style="width:100%;height:120px;object-fit:contain"/>`:''}
+    <label>ชื่อสื่อ<input aria-label="ชื่อสื่อ" value="${esc(item.title)}" onchange="updateBroadcast('${item.id}',{title:this.value})" /></label>
+    <div class="grid2"><label>ลำดับ<input aria-label="ลำดับสื่อ" type="number" min="0" value="${item.sort_order}" onchange="updateBroadcast('${item.id}',{sort_order:Number(this.value)})" /></label>
+    ${item.media_type==='image'?`<label>แสดงภาพ (วินาที)<input aria-label="ระยะเวลาแสดงภาพ" type="number" min="3" max="3600" value="${item.duration_seconds}" onchange="updateBroadcast('${item.id}',{duration_seconds:Number(this.value)})" /></label>`:''}</div>
+    <label><input style="width:auto" type="checkbox" aria-label="เปิดแสดงสื่อ" ${item.is_active?'checked':''} onchange="updateBroadcast('${item.id}',{is_active:this.checked})" /> เปิดแสดง</label>
+    ${item.media_type==='video'?`<label>ระดับเสียง <input aria-label="ระดับเสียงวิดีโอ" type="range" min="0" max="100" step="5" value="${item.volume??30}" onchange="updateBroadcast('${item.id}',{volume:Number(this.value)})" /><span>${item.volume??30}%</span></label>`:''}
+    <button class="btn danger sm" onclick="deleteBroadcast('${item.id}')">ลบ</button></article>`).join('') || '<p class="sub">ยังไม่มีสื่อประชาสัมพันธ์</p>';
 }
-async function setBroadcastVolume(id, volume) { await api('/api/local/broadcast-media/' + id, { method:'PATCH', body: JSON.stringify({ volume: Number(volume) }) }); loadBroadcast(); }
+async function updateBroadcast(id,patch){try{await api('/api/local/broadcast-media/'+id,{method:'PATCH',body:JSON.stringify(patch)});loadBroadcast();}catch(e){alert(e.message);}}
+
 async function uploadBroadcast() {
   const input = $('#broadcast_file'); const file = input.files[0]; if (!file) return alert('กรุณาเลือกไฟล์');
   if (file.size > 1024 * 1024 * 1024) return alert('ไฟล์ต้องมีขนาดไม่เกิน 1 GB');
@@ -1054,8 +1065,9 @@ async function tickLive() {
   }
   if (d.enabled === false) {
     const note = 'ปิด “ส่งภาพสดให้หน้ากล้องสด” อยู่ในหน้าตั้งค่าระบบ — เปิดก่อนจึงจะเห็นภาพ';
-    grid.insertAdjacentHTML('afterbegin', `<p class="sub">${note}</p>`);
+    if(!grid.querySelector('.liveDisabled')) grid.insertAdjacentHTML('afterbegin', `<p class="sub liveDisabled">${note}</p>`);
   }
+  if(!window.__liveTimer)window.__liveTimer=setInterval(()=>{if(!document.getElementById('liveGrid'))return stopLive();tickLive();},5000);
   (d.frames || []).forEach((f) => {
     const cap = document.getElementById('liveCap_' + f.device_id);
     if (cap) {

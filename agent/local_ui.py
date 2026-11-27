@@ -154,7 +154,7 @@ function showResult(d, captured) {
   const student = d.student || {};
   const ok = d.result === 'ok';
   $('waiting').style.display = 'none'; $('profile').className = 'profile show';
-  $('profileAvatar').src = d.avatar_url || d.snapshot_url || '';
+  $('profileAvatar').src = d.registered_face_url || d.avatar_url || '';
   $('profileName').textContent = student.full_name || d.message || 'ไม่พบข้อมูล';
   $('profileRole').textContent = student.person_type === 'visitor' ? 'ผู้มาเยือน / บุคลากรภายนอก' : student.person_type === 'staff'
     ? ['บุคลากร', student.department, student.position].filter(Boolean).join(' • ')
@@ -344,10 +344,10 @@ async function loadBrand() {
     $('liveLabel').textContent = c.kiosk_live_label || 'กล้องสด';
     $('todayLabel').textContent = c.kiosk_today_label === 'เข้าเรียนวันนี้' ? 'วันนี้' : (c.kiosk_today_label || 'วันนี้');
     $('classLabel').textContent = c.kiosk_class_label || 'ชั้นเรียน'; $('idLabel').textContent = c.kiosk_id_label || 'รหัส'; $('timeLabel').textContent = c.kiosk_time_label || 'เวลาเข้า-ออก';
-    $('saverTitle').textContent = (c.school_name || '') + ' — สถิติวันนี้';
+    if ($('saverTitle')) $('saverTitle').textContent = (c.school_name || '') + ' — สถิติวันนี้';
     if (c.logo_url) {
       $('logo').src = c.logo_url; $('logo').style.display = 'block'; $('logoFallback').style.display = 'none';
-      $('saverLogo').src = c.logo_url; $('saverLogo').style.display = 'block';
+      if ($('saverLogo')) { $('saverLogo').src = c.logo_url; $('saverLogo').style.display = 'block'; }
       $('saverBrandLogo').src = c.logo_url; $('saverBrandLogo').style.display = 'block'; $('saverBrandMark').style.display = 'none';
     }
   } catch (e) {}
@@ -415,7 +415,7 @@ let broadcastPlaying = null;
 function stopBroadcast(){if(broadcastTimer)clearTimeout(broadcastTimer);broadcastTimer=null;const video=$('saverMedia').querySelector('video');if(video)video.pause();}
 function showBroadcast() {
   const box=$('saverMedia');if(!box)return;
-  if(!broadcastMedia.length){stopBroadcast();if(broadcastPlaying){box.innerHTML='<div class="saverCenter"><h2></h2></div>';box.querySelector('h2').textContent=content.school_name||'สถิติวันนี้';broadcastPlaying=null;}return;}
+  if(!broadcastMedia.length){stopBroadcast();if(broadcastPlaying){box.replaceChildren();const center=document.createElement('div');center.className='saverCenter';if(content.logo_url){const logo=document.createElement('img');logo.className='saverLogo';logo.src=content.logo_url;logo.alt='';center.append(logo);}const title=document.createElement('h2');title.id='saverTitle';title.textContent=content.school_name||'สถิติวันนี้';center.append(title);box.append(center);broadcastPlaying=null;}return;}
   const item=broadcastMedia[broadcastIndex%broadcastMedia.length];
   const key=JSON.stringify([item.id,item.url,item.volume,item.duration_seconds]);
   if(broadcastPlaying===key){const video=box.querySelector('video');if(video&&video.paused)video.play().catch(()=>{});if(video||broadcastTimer)return;}

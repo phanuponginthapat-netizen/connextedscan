@@ -686,16 +686,6 @@ def today_stats() -> dict:
         else:
             left.add(sid)
 
-    late = 0
-    for stamp in first_in.values():
-        try:
-            hour = int(stamp[11:13]) + 7
-            minute = int(stamp[14:16])
-            if (hour % 24) * 60 + minute > late_limit:
-                late += 1
-        except Exception:  # noqa: BLE001
-            pass
-
     minutes = rules.bangkok_minutes()
     is_workday = rules.is_work_day(settings, rules.bangkok_weekday())
     checkin_only = rules.is_checkin_only(settings)
@@ -703,7 +693,7 @@ def today_stats() -> dict:
     # Visitors are counted on their own and never mixed into school figures.
     people = [person for person in people if person.get("person_type") != "visitor"]
     students_present = sum(
-        1 for person_id in first_in if person_types.get(person_id) not in ("staff", "visitor")
+        1 for person_id in first_in if person_types.get(person_id) == "student"
     )
     staff_present = sum(1 for person_id in first_in if person_types.get(person_id) == "staff")
     visitors_present = sum(1 for person_id in first_in if person_types.get(person_id) == "visitor")
@@ -1356,10 +1346,27 @@ async def broadcast_media_upload(request: Request, x_local_token: str | None = H
 @router.patch("/api/local/broadcast-media/{item_id}")
 async def broadcast_media_update(item_id: str, request: Request, x_local_token: str | None = Header(None)):
     require_admin(x_local_token)
+    if not db.one("SELECT id FROM broadcast_media WHERE id = ?", (item_id,)):
+        raise HTTPException(status_code=404, detail="ไม่พบสื่อประชาสัมพันธ์")
     body = await request.json()
-    if "volume" in body:
-        volume = max(0, min(100, int(body.get("volume") or 0)))
-        db.run("UPDATE broadcast_media SET volume = ? WHERE id = ?", (volume, item_id))
+    try:
+        patch = {}
+        if "volume" in body:
+            patch["volume"] = max(0, min(100, int(body["volume"])))
+        if "duration_seconds" in body:
+            patch["duration_seconds"] = max(3, min(3600, int(body["duration_seconds"])))
+        if "sort_order" in body:
+            patch["sort_order"] = max(0, int(body["sort_order"]))
+        if "title" in body:
+            patch["title"] = str(body["title"]).strip()[:200]
+        if "is_active" in body:
+            patch["is_active"] = 1 if body["is_active"] else 0
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="กรุณาตรวจค่าระดับเสียง ระยะเวลา และลำดับ") from None
+    if patch:
+        assignments = ", ".join(f"{key} = ?" for key in patch)
+        db.run(f"UPDATE broadcast_media SET {assignments} WHERE id = ?", (*patch.values(), item_id))
+        db.add_audit("แก้ไขสื่อประชาสัมพันธ์", item_id)
     return {"ok": True}
 
 
