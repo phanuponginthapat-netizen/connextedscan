@@ -720,13 +720,22 @@ def today_stats() -> dict:
         if checkin_only
         else minutes > rules.time_to_minutes(settings.get("checkout_end") or "19:00")
     )
+    school_ids = {person["id"] for person in people}
+    school_present = sum(person_id in school_ids for person_id in first_in)
+    if checkin_only:
+        late = 0
+    else:
+        late = sum(
+            rules.time_to_minutes(rules.bangkok_datetime(stamp).strftime("%H:%M")) > late_limit
+            for person_id, stamp in first_in.items() if person_id in school_ids
+        )
     return {
         "checkin_only": checkin_only,
         "idle_stats_minutes": int(settings.get("idle_stats_minutes") or 0),
         "school_name": settings.get("school_name"),
         "screensaver_mode": settings.get("screensaver_mode") or "stats",
         "people": len(people),
-        "present": len(first_in),
+        "present": school_present,
         "students_present": students_present,
         "staff_present": staff_present,
         "total_students": total_students,
@@ -736,9 +745,9 @@ def today_stats() -> dict:
         "visitors_present": visitors_present,
         "visitor_register_enabled": bool(settings.get("visitor_register_enabled")),
         "late": late,
-        "on_time": len(first_in) - late,
-        "absent": max(len(people) - len(first_in), 0) if is_workday else 0,
-        "left": len(left),
+        "on_time": school_present - late,
+        "absent": max(len(people) - school_present, 0) if is_workday else 0,
+        "left": 0 if checkin_only else len(left & school_ids),
         "checkin_closed": checkin_closed,
         "checkout_closed": checkout_closed,
         "windows_closed": checkin_closed and checkout_closed,
@@ -871,13 +880,14 @@ def agent_manifest():
 
 
 @router.get("/api/local/people")
-def people_list(x_local_token: str | None = Header(None), q: str = ""):
+def people_list(x_local_token: str | None = Header(None), q: str = "", group: str = "all"):
     require_admin(x_local_token)
     like = f"%{q.strip()}%"
     rows = db.query(
         "SELECT * FROM students WHERE (? = '' OR full_name LIKE ? OR student_code LIKE ?"
-        " OR IFNULL(class_room,'') LIKE ?) ORDER BY full_name LIMIT 500",
-        (q.strip(), like, like, like),
+        " OR IFNULL(class_room,'') LIKE ?) AND person_type <> 'visitor'"
+        " AND (? = 'all' OR person_type = ?) ORDER BY full_name",
+        (q.strip(), like, like, like, group, group),
     )
     counts = {
         r["student_id"]: r["n"]
@@ -1452,7 +1462,13 @@ def audit_list(x_local_token: str | None = Header(None)):
 def overview(x_local_token: str | None = Header(None)):
     require_admin(x_local_token)
     stats = today_stats()
-    faces = db.one("SELECT COUNT(*) AS n FROM student_faces WHERE embedding IS NOT NULL")
+    faces = db.one("SELECT COUNT(*) AS n FROM student_faces f JOIN students s ON s.id=f.student_id"
+                   " WHERE f.embedding IS NOT NULL AND f.status='ready' AND f.source <> 'auto' AND s.is_active=1")
+    recent = db.query(
+        "SELECT l.scanned_at, s.full_name, s.class_room, s.department FROM attendance_logs l"
+        " JOIN students s ON s.id=l.student_id WHERE l.status='ok' AND l.direction='in'"
+        " AND date(l.scanned_at,'+7 hours')=? ORDER BY l.scanned_at DESC LIMIT 10",
+        (rules.bangkok_date_iso(),))
     total, used, free = shutil.disk_usage(db.DATA_DIR)
     try:
         import power as _power
@@ -1461,6 +1477,7 @@ def overview(x_local_token: str | None = Header(None)):
         bat = None
     return {
         "battery": bat,
+        "recent": recent,
         "stats": stats,
         "faces": (faces or {}).get("n", 0),
         "data_dir": db.DATA_DIR,

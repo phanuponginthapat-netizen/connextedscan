@@ -1,4 +1,5 @@
 ## Current request
+- [ ] Align Standalone navigation, people management, live dashboard/health, media controls and portrait kiosk with online; test local authenticated flows
 - [x] Improve distant child face capture on All-in-One while retaining strict identity and liveness checks
 - [x] Reduce All-in-One idle wait and static-scene skips while retaining three-frame identity verification
 - [x] Improve All-in-One capture quality for distant faces and require three consistent live embeddings before access

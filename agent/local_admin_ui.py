@@ -11,13 +11,13 @@ ADMIN_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FaceGate — ระบบหลังบ้านในเครื่อง</title>
 <style>
-  :root { --primary:#1677b8; --accent:#2397cf; --success:#16a36a; --ink:#263746; --line:#d7e5ee; --paper:#f7fafc; }
+  :root { --sidebar:#14221f; --sidebar-ink:#eef6f2; --muted:#64748b; --primary:#1677b8; --accent:#2397cf; --success:#16a36a; --ink:#263746; --line:#d7e5ee; --paper:#f7fafc; }
   * { box-sizing:border-box; }
   body { margin:0; color:var(--ink); background:var(--paper);
     font-family:Manrope,"Noto Sans Thai","Segoe UI",system-ui,sans-serif; }
   a { color:var(--primary); }
   .shell { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
-  aside { background:linear-gradient(180deg,#0f5c94,var(--primary)); color:#fff; border-right:1px solid rgba(255,255,255,.14); padding:20px 14px; position:sticky; top:0; height:100vh; overflow:auto; box-shadow:10px 0 30px rgba(24,72,108,.12); }
+  aside { background:var(--sidebar); color:var(--sidebar-ink); border-right:1px solid rgba(255,255,255,.14); padding:20px 14px; position:sticky; top:0; height:100vh; overflow:auto; box-shadow:10px 0 30px rgba(24,72,108,.12); }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
   .brand img { width:42px; height:42px; border-radius:10px; object-fit:contain; background:#fff;padding:3px; }
   .brand span { grid-area:auto; }
@@ -31,7 +31,7 @@ ADMIN_HTML = r"""<!doctype html>
   .topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
   h1,h2,h3 { font-family:Sora,"Noto Sans Thai",sans-serif; } h1 { font-size:1.42rem; margin:0; }
   .sub { color:#64748b; font-size:.88rem; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px;
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px;
     margin-bottom:18px; box-shadow:0 12px 30px -24px rgba(20,60,100,.45); }
   .card h3 { margin:0 0 12px; font-size:1.02rem; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
@@ -48,7 +48,7 @@ ADMIN_HTML = r"""<!doctype html>
   .btn.danger { background:#dc2626; box-shadow:none; padding:7px 14px; }
   .btn.sm { padding:6px 13px; font-size:.85rem; }
   table { width:100%; border-collapse:collapse; font-size:.9rem; }
-  th { text-align:left; font-size:.78rem; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
+  th { text-align:left; font-size:.78rem; color:#64748b; text-transform:uppercase; letter-spacing:0; }
   th, td { padding:9px 8px; border-bottom:1px solid #eff3fc; }
   tbody tr:hover { background:#f8fbff; }
   .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
@@ -68,6 +68,18 @@ ADMIN_HTML = r"""<!doctype html>
   .gate { max-width:420px; margin:12vh auto; }
   textarea { min-height:150px; font-family:ui-monospace,monospace; font-size:.85rem; }
   @media(max-width:820px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto}.brand{margin-bottom:10px}#menu{display:flex;gap:6px;overflow:auto;padding-bottom:4px}aside button{width:auto;min-width:max-content;margin:0}main{padding:18px 14px 50px}}
+  .toolbar { display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:20px; }
+  .toolbar .sub { margin-left:auto; }
+  .sectionLabel { color:var(--sidebar-ink);opacity:.5;font-size:.7rem;padding:18px 12px 8px; }
+  .tableWrap { overflow:auto;max-width:100%; }
+  .overviewTitle { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px; }
+  .overviewTitle h2 { margin:0; }.attendanceGroups { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px; }
+  .attendanceGroups h3 { margin-top:0; }.attendanceGroups .kpi { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .statusbar { display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;color:var(--muted);font-size:.82rem; }
+  button { cursor:pointer; } .kpi div { min-width:0; }.kpi b { overflow-wrap:anywhere; }
+  .welcomeTitle { overflow-wrap:anywhere; }.brand small { display:block;max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  @media(max-width:600px){.attendanceGroups{grid-template-columns:1fr}.kpi b{font-size:1.6rem}.toolbar .sub{width:100%;margin:0}.attendanceGroups .kpi div{padding:10px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   @media print { aside, .topbar, .noprint { display:none !important; } .shell { display:block; } }
 </style>
 </head>
@@ -84,7 +96,7 @@ ADMIN_HTML = r"""<!doctype html>
 <div id="app" class="shell hide">
   <aside>
     <div class="brand"><img id="brandLogo" alt="" style="display:none" />
-      <div><b id="brandName">FaceGate</b><small>จบในเครื่อง</small></div></div>
+      <div><b id="brandName">FaceGate</b><small id="brandSchool">โรงเรียนของเรา</small></div></div>
     <div id="menu"></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
     <button onclick="location.href='/kiosk'">🖥 ไปหน้าตู้สแกน</button>
@@ -92,6 +104,7 @@ ADMIN_HTML = r"""<!doctype html>
     <p class="sub" style="margin-top:14px;font-size:.72rem" id="dataDir"></p>
   </aside>
   <main>
+    <div class="toolbar noprint"><button class="btn ghost sm" onclick="history.back()" title="ย้อนกลับ">←</button><button class="btn ghost sm" onclick="history.forward()" title="ไปข้างหน้า">→</button><button class="btn ghost sm" onclick="go('overview')">ภาพรวม</button><button class="btn ghost sm" onclick="location.href='/kiosk'">ตู้สแกน</button><span class="sub" id="adminClock"></span></div>
     <div class="topbar"><div><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div></div>
     <div id="view"></div>
   </main>
@@ -100,10 +113,12 @@ ADMIN_HTML = r"""<!doctype html>
 <script>
 const $ = (s) => document.querySelector(s);
 let TOKEN = localStorage.getItem('facegate_token') || '';
-let TAB = 'overview';
+let TAB = location.hash.slice(1) || 'overview';
+let renderSequence = 0, refreshTimer = null;
 const TABS = [
-  ['overview', '📊 ภาพรวม', 'ภาพรวมวันนี้', 'สรุปการเข้า-ออกและสถานะเครื่อง'],
-  ['people', '👥 รายชื่อคน', 'รายชื่อนักเรียนและบุคลากร', 'เพิ่ม แก้ไข ค้นหา และลบรายชื่อ'],
+  ['overview', '📊 ภาพรวม', 'ภาพรวมวันนี้', 'สรุปการมาโรงเรียนวันนี้'],
+  ['people', '👥 นักเรียน', 'รายชื่อนักเรียน', ''],
+  ['staff', '▣ บุคลากร', 'รายชื่อบุคลากร', ''],
   ['import', '📥 นำเข้ารายชื่อ', 'นำเข้ารายชื่อหลายคนพร้อมกัน', 'วางข้อมูลจาก Excel หรือเลือกไฟล์ CSV'],
   ['enroll', '🙂 ลงทะเบียนใบหน้า', 'ลงทะเบียนใบหน้า', 'ค้นหาด้วยรหัส ชื่อ หรือระดับชั้น แล้วถ่ายภาพ'],
   ['history', '🕒 ประวัติการสแกน', 'ประวัติการสแกน', 'ดูย้อนหลัง ส่งออก CSV และลบรายการ'],
@@ -131,7 +146,8 @@ async function api(path, options = {}) {
   return res.json();
 }
 const esc = (v) => String(v ?? '').replace(/[<>&"']/g, (c) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
-const timeText = (v) => new Date(v).toLocaleString('th-TH-u-ca-buddhist-nu-latn');
+const timeText = (v) => new Date(v).toLocaleString('th-TH-u-ca-buddhist-nu-latn', {timeZone:'Asia/Bangkok',hour12:false});
+const thaiDate = (v = new Date()) => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(v);
 const dateText = (v) => new Date(v + 'T12:00:00').toLocaleDateString('th-TH-u-ca-buddhist-nu-latn', {dateStyle:'medium'});
 const csvCell = (v) => `"${String(v ?? '').replaceAll('"','""')}"`;
 
@@ -163,26 +179,38 @@ async function show() {
   $('#pageTitle').textContent = tab[2]; $('#pageSub').textContent = tab[3];
   loadBrand(); render();
 }
-function go(tab) { TAB = tab; show(); window.scrollTo(0, 0); }
+function go(tab) { location.hash = tab; }
+window.addEventListener('hashchange', () => { TAB = location.hash.slice(1) || 'overview'; show(); window.scrollTo(0,0); });
 async function loadBrand() {
   try {
-    const { content } = await api('/api/local/content');
+    const [{ content }, {settings}] = await Promise.all([api('/api/local/content'),api('/api/local/settings')]);
     document.documentElement.style.setProperty('--primary', content.theme_primary || '#1d6fe0');
     document.documentElement.style.setProperty('--accent', content.theme_accent || '#0ea5e9');
     $('#brandName').textContent = content.brand_name || 'FaceGate';
+    $('#brandSchool').textContent = settings.school_name || '';
     if (content.logo_url) { $('#brandLogo').src = content.logo_url; $('#brandLogo').style.display = 'block'; }
   } catch (e) {}
 }
 
 async function render() {
+  clearTimeout(refreshTimer);
+  if (typeof stopLive === 'function') stopLive();
+  closeBig();
+  if (window.__camStream) { window.__camStream.getTracks().forEach(t=>t.stop());window.__camStream=null; }
+  const sequence = ++renderSequence;
   const view = $('#view');
   view.innerHTML = '<div class="card">กำลังโหลด…</div>';
-  const map = { overview: renderOverview, people: renderPeople, import: renderImport, enroll: renderEnroll,
+  const map = { overview: renderOverview, people: renderPeople, staff: renderPeople, import: renderImport, enroll: renderEnroll,
     history: renderHistory, report: renderReport, class_report: renderClassReport, certificate: renderCertificate, visitors: renderVisitors, guests: renderGuests,
     content: renderContent, settings: renderSettings, device: renderDevice, devices: renderDevices,
     live: renderLive, health: renderHealth, notify: renderNotify,
     backup: renderBackup, audit: renderAudit };
-  try { await (map[TAB] || renderOverview)(view); }
+  try { await (map[TAB] || renderOverview)(view);
+    if(sequence !== renderSequence) return;
+    view.querySelectorAll('table').forEach(table=>{if(!table.parentElement.classList.contains('tableWrap')){const wrapper=document.createElement('div');wrapper.className='tableWrap';table.replaceWith(wrapper);wrapper.append(table);}});
+    view.querySelectorAll('button:not(.btn)').forEach(button=>button.classList.add('btn',...(button.classList.contains('ghost')?['ghost']:[])));
+    if(['overview','health'].includes(TAB)) refreshTimer=setTimeout(()=>render(),15000);
+  }
   catch (e) { view.innerHTML = `<div class="card msg bad">${esc(e.message)}</div>`; }
 }
 
@@ -191,32 +219,18 @@ async function renderOverview(view) {
   const d = await api('/api/local/overview');
   $('#dataDir').textContent = 'ข้อมูล: ' + d.data_dir;
   const s = d.stats;
-  view.innerHTML = `
-    <div class="card"><h3>${esc(s.school_name || '')} — สถิติวันนี้</h3><div class="kpi">
-      <div><b>${s.present}</b><span>มาแล้ว</span></div><div><b>${s.late}</b><span>มาสาย</span></div>
-      <div><b>${s.absent}</b><span>ขาด</span></div><div><b>${s.left}</b><span>กลับแล้ว</span></div>
-      <div><b>${s.people}</b><span>รายชื่อทั้งหมด</span></div><div><b>${d.faces}</b><span>ภาพใบหน้าที่ใช้จำ</span></div>
-    </div></div>
-    <div class="card"><h3>สถานะเครื่องนี้</h3>
-      <p class="sub">ระบบนี้ทำงานในเครื่องทั้งหมด ไม่ต้องต่ออินเทอร์เน็ต</p>
-      <div class="kpi"><div><b>${(d.disk_free_mb/1024).toFixed(1)}</b><span>พื้นที่ว่าง (GB)</span></div>
-      <div><b>${d.battery ? d.battery.percent + '%' + (d.battery.plugged ? ' ⚡' : '') : 'ไม่มี'}</b><span>แบตเตอรี่${d.battery ? (d.battery.plugged ? ' (เสียบสาย)' : ' (ใช้แบต)') : ''}</span></div>
-      <div><b>${d.db_size_mb}</b><span>ขนาดข้อมูล (MB)</span></div>
-      <div><b>${s.is_workday ? 'วันทำการ' : 'วันหยุด'}</b><span>สถานะวันนี้</span></div></div></div>
-    <div class="card"><h3>เริ่มต้นใช้งาน</h3><ol class="sub" style="line-height:1.9">
-      <li>ตั้งชื่อโรงเรียน โลโก้ และสี ที่ “เนื้อหาและธีม”</li>
-      <li>ตั้งเวลาเข้า-ออกที่ “ตั้งค่าระบบ”</li>
-      <li>นำเข้ารายชื่อทั้งห้องที่ “นำเข้ารายชื่อ”</li>
-      <li>ลงทะเบียนใบหน้าทีละคนที่ “ลงทะเบียนใบหน้า”</li>
-      <li>สำรองข้อมูลไว้เป็นระยะที่ “สำรองข้อมูล”</li>
-    </ol></div>`;
+  const group = (title,total,present,absent) => `<section><h3>${title}</h3><div class="kpi"><div><b>${total}</b><span>ทั้งหมด</span></div><div><b>${present}</b><span>มาวันนี้</span></div><div><b>${absent}</b><span>ขาด</span></div></div></section>`;
+  view.innerHTML = `<div class="overviewTitle"><h2 class="welcomeTitle">${esc(s.school_name || '')}</h2><span class="pill good">${dateText(thaiDate())}</span></div>
+    <div class="attendanceGroups">${group('นักเรียน',s.total_students,s.students_present,s.absent_students)}${group('บุคลากร',s.total_staff,s.staff_present,s.absent_staff)}</div>
+    <div class="statusbar"><span>ภาพใบหน้าที่พร้อมใช้ ${d.faces}</span><span>พื้นที่ว่าง ${(d.disk_free_mb/1024).toFixed(1)} GB</span><span>แบตเตอรี่ ${d.battery ? d.battery.percent+'%'+(d.battery.plugged?' · เสียบไฟ':' · ใช้แบตเตอรี่') : 'เครื่องไม่รายงานแบตเตอรี่'}</span><span>ผู้มาเยือนวันนี้ ${s.visitors_present}</span></div>
+    <section><div class="overviewTitle"><h3>สแกนเข้าล่าสุด</h3><button class="btn ghost sm" onclick="go('history')">ดูทั้งหมด →</button></div><div class="tableWrap"><table><thead><tr><th>เวลา</th><th>ชื่อ-นามสกุล</th><th>ชั้น / ฝ่าย</th><th>สถานะ</th></tr></thead><tbody>${(d.recent || []).map(r=>`<tr><td>${timeText(r.scanned_at)}</td><td>${esc(r.full_name || '-')}</td><td>${esc(r.class_room || r.department || '-')}</td><td><span class="pill good">เข้าโรงเรียน</span></td></tr>`).join('') || '<tr><td colspan="4">ยังไม่มีการสแกนวันนี้</td></tr>'}</tbody></table></div></section>`;
 }
 
 /* ------------------------------------------------------------------ people */
 async function renderPeople(view) {
   const q = window.__q || '', cls = window.__cls || '';
   const [d, classes] = await Promise.all([
-    api('/api/local/people?q=' + encodeURIComponent(q)), api('/api/local/classes')]);
+    api('/api/local/people?group='+(TAB==='staff'?'staff':'student')+'&q=' + encodeURIComponent(q)), api('/api/local/classes')]);
   const rows = d.items.filter((p) => !cls || (p.class_room || p.department) === cls);
   view.innerHTML = `
     <div class="card"><h3>เพิ่ม / แก้ไขรายชื่อ</h3><div class="grid2">
@@ -224,10 +238,12 @@ async function renderPeople(view) {
       <div><label>ชื่อ-นามสกุล *</label><input id="f_name" /></div>
       <div><label>ชื่อเล่น</label><input id="f_nick" /></div>
       <div><label>ระดับชั้น / ห้อง</label><input id="f_class" /></div>
+      <div><label>ฝ่าย / แผนก</label><input id="f_department" /></div><div><label>ตำแหน่ง</label><input id="f_position" /></div>
       <div><label>เพศ</label><select id="f_gender"><option value="unspecified">ไม่ระบุ</option><option value="male">ชาย</option><option value="female">หญิง</option></select></div>
       <div><label>เบอร์ผู้ปกครอง</label><input id="f_phone" /></div>
       <div><label>ประเภท</label><select id="f_type">
         <option value="student">นักเรียน</option><option value="staff">บุคลากร</option></select></div>
+      <label><input id="f_active" type="checkbox" checked style="width:auto" /> เปิดใช้งาน</label>
     </div><input id="f_id" type="hidden" />
     <p><button class="btn" onclick="savePerson()">บันทึก</button>
        <button class="btn ghost" onclick="clearPerson()">ล้างฟอร์ม</button></p></div>
@@ -245,9 +261,10 @@ async function renderPeople(view) {
         <td>${esc(p.class_room || p.department || '-')}</td>
         <td>${p.gender === 'male' ? 'ชาย' : p.gender === 'female' ? 'หญิง' : 'ไม่ระบุ'}</td>
         <td><span class="pill ${p.faces ? 'good' : 'bad'}">${p.faces}</span></td>
-        <td style="white-space:nowrap"><button class="btn ghost sm" onclick='editPerson(${JSON.stringify(p)})'>แก้ไข</button>
+        <td style="white-space:nowrap"><button class="btn ghost sm" onclick='editPerson(${esc(JSON.stringify(p))})'>แก้ไข</button>
         <button class="btn danger sm" onclick="delPerson('${p.id}')">ลบ</button></td></tr>`).join('')}
       </tbody></table></div>`;
+  $('#f_type').value = TAB === 'staff' ? 'staff' : 'student';
 }
 function applyFilter() { window.__q = $('#q').value; window.__cls = $('#cls').value; render(); }
 function editPerson(p) {
@@ -255,14 +272,15 @@ function editPerson(p) {
   $('#f_nick').value = p.nickname || ''; $('#f_class').value = p.class_room || '';
   $('#f_phone').value = p.guardian_phone || ''; $('#f_gender').value = p.gender || 'unspecified';
   $('#f_type').value = p.person_type || 'student';
+  $('#f_department').value=p.department || '';$('#f_position').value=p.position || '';$('#f_active').checked=!!p.is_active;
   window.scrollTo(0, 0);
 }
-function clearPerson() { ['f_id','f_code','f_name','f_nick','f_class','f_phone'].forEach((id) => $('#' + id).value = ''); $('#f_gender').value = 'unspecified'; }
+function clearPerson() { ['f_id','f_code','f_name','f_nick','f_class','f_phone','f_department','f_position'].forEach((id) => $('#' + id).value = ''); $('#f_gender').value = 'unspecified';$('#f_active').checked=true;$('#f_type').value=TAB==='staff'?'staff':'student'; }
 async function savePerson() {
   await api('/api/local/people', { method: 'POST', body: JSON.stringify({
     id: $('#f_id').value || null, student_code: $('#f_code').value, full_name: $('#f_name').value,
     nickname: $('#f_nick').value, class_room: $('#f_class').value,
-    guardian_phone: $('#f_phone').value, gender: $('#f_gender').value, person_type: $('#f_type').value }) });
+    department: $('#f_department').value, position: $('#f_position').value, is_active: $('#f_active').checked, guardian_phone: $('#f_phone').value, gender: $('#f_gender').value, person_type: $('#f_type').value }) });
   clearPerson(); render();
 }
 async function delPerson(id) {
@@ -427,7 +445,7 @@ function csv() {
   const rows = window.__rows || [];
   const body = rows.map((r) => [timeText(r.scanned_at), r.full_name || '', r.student_code || '',
     r.class_room || '', r.direction === 'out' ? 'ออก' : 'เข้า', r.device_name || 'ตู้สแกนเครื่องแม่',
-    r.status].join(',')).join('\n');
+    r.status].map(csvCell).join(',')).join('\n');
   const blob = new Blob(['\ufeff' + 'เวลา,ชื่อ,รหัส,ชั้น,ทิศทาง,ตู้สแกน,สถานะ\n' + body], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'facegate-attendance.csv'; a.click();
@@ -458,7 +476,7 @@ function applyPersonReport(){ window.__rs=$('#r_s').value;window.__re=$('#r_e').
 function personCsv(){ const d=window.__personReport;if(!d)return;const rows=d.persons.map(p=>[p.code,p.name,p.person_type==='staff'?'บุคลากร':'นักเรียน',p.class_room,p.present,p.late,p.absent,p.rate].map(csvCell).join(','));const blob=new Blob(['\ufeffรหัส,ชื่อ-นามสกุล,ประเภท,ชั้น/ฝ่าย,มา (วัน),สาย (วัน),ขาด (วัน),อัตรามา (%)\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`รายงานรายบุคคล-${d.start}-ถึง-${d.end}.csv`;a.click();URL.revokeObjectURL(a.href);}
 
 async function renderClassReport(view) {
-  const date = window.__crd || new Date().toISOString().slice(0, 10);
+  const date = window.__crd || thaiDate();
   const d = await api(`/api/local/report/class?date=${date}`);
   window.__classReport = d;
   const g = (x, k) => x[k] || 0;
@@ -496,8 +514,8 @@ async function renderCertificate(view) {
       <button class="btn" onclick="makeCert()">ออกใบรับรอง</button></div></div>
     <div id="c_out"></div>`;
   window.__cpeople = d.items;
-  const today = new Date().toISOString().slice(0, 10);
-  const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const today = thaiDate();
+  const monthAgo = thaiDate(new Date(Date.now() - 30 * 864e5));
   $('#c_s').value = monthAgo; $('#c_e').value = today;
   fillCert();
 }
@@ -618,12 +636,13 @@ const FIELDS = [
   ['late_after', 'ถือว่าสายหลังเวลา', 'time'], ['late_grace_minutes', 'ผ่อนผัน (นาที)', 'number'],
   ['early_leave_before', 'ออกก่อนเวลา ก่อน', 'time'], ['work_days', 'วันทำการ (0=อาทิตย์)', 'text'],
   ['idle_stats_minutes', 'พักหน้าจอเป็นสถิติเมื่อไม่มีคนสแกน (นาที, 0=ไม่พัก)', 'number'],
-  ['match_threshold', 'ความเข้มงวดการจำหน้า (0.3–0.6)', 'number'],
+  ['match_threshold', 'ความเข้มงวดการจำหน้า (ขั้นต่ำที่ระบบยอมรับ 0.58)', 'number'],
   ['geometry_min_score', 'ความเข้มงวดสัดส่วนใบหน้า', 'number'],
   ['duplicate_cooldown_minutes', 'กันสแกนซ้ำ (นาที)', 'number'],
   ['next_person_delay_seconds', 'เว้นก่อนคนถัดไป (วินาที)', 'number'],
   ['kiosk_recent_limit', 'จำนวนรายการล่าสุดบนจอ', 'number'],
   ['kiosk_news_text', 'ข้อความข่าววิ่ง', 'text'],
+  ['voice_volume', 'ระดับเสียงพูด (0–1)', 'number'], ['voice_rate', 'ความเร็วเสียงพูด (0.5–2)', 'number'],
   ['voice_template', 'ข้อความเสียงเมื่อสแกนผ่าน', 'text'],
   ['voice_late_suffix', 'ต่อท้ายเสียงเมื่อมาสาย', 'text'],
   ['voice_denied_text', 'ข้อความเสียงเมื่อไม่ผ่าน', 'text'],
@@ -640,7 +659,7 @@ const FIELDS = [
 const FLAGS = [
   ['checkin_only_mode', 'สแกนเข้าอย่างเดียว (ไม่มีสแกนออก/ไม่นับสาย)'],
   ['block_non_work_days', 'ปิดรับสแกนวันหยุด'], ['require_liveness', 'ตรวจว่าเป็นคนจริง'],
-  ['save_snapshots', 'เก็บภาพตอนสแกน'], ['auto_enroll', 'เรียนรู้ใบหน้าเพิ่มอัตโนมัติ'],
+  ['save_snapshots', 'เก็บภาพตอนสแกน'],
   ['visitor_mode', 'บันทึกภาพผู้ไม่ลงทะเบียน'],
   ['visitor_register_enabled', 'เปิดลงทะเบียนผู้มาเยือนด้วย QR code (หน้าจอตู้สแกนจะแสดง QR)'],
   ['kiosk_show_recent', 'แสดงรายการล่าสุด'], ['kiosk_mirror', 'กลับภาพกล้องเหมือนกระจก'],
@@ -691,8 +710,10 @@ async function renderSettings(view) {
         <p class="hint">กรุณาอย่าปิดหน้านี้จนอัปโหลดเสร็จ</p>
       </div>
       <div id="broadcast_list" class="grid2"></div><div id="broadcast_msg"></div></div>`;
+  syncScanFields();$('#s_checkin_only_mode').addEventListener('change',syncScanFields);
   loadVoiceStatus(); loadBroadcast();
 }
+function syncScanFields(){const only=$('#s_checkin_only_mode').checked;['checkin_start','checkin_end','checkout_start','checkout_end','late_after','late_grace_minutes','early_leave_before'].forEach(k=>{$('#s_'+k).parentElement.classList.toggle('hide',only);});}
 async function loadBroadcast() {
   const box = $('#broadcast_list'); if (!box) return;
   const data = await api('/api/local/broadcast-media');
@@ -1210,6 +1231,7 @@ async function delRecipient(id) {
   await api('/api/local/notify/' + id, { method: 'DELETE' }); render();
 }
 
+setInterval(()=>{$('#adminClock').textContent=timeText(new Date());},1000);
 boot();
 </script>
 </body>

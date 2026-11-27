@@ -39,11 +39,11 @@ KIOSK_HTML = r"""<!doctype html>
   .guide { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80cqh,92cqw);aspect-ratio:1;border:1px dashed rgba(255,255,255,.22);border-radius:20px;color:#45dfa0;box-shadow:inset 0 0 40px rgba(22,163,106,.08); }
   .corner { position:absolute;width:46px;height:46px;filter:drop-shadow(0 0 7px currentColor); }
   .c1{left:-3px;top:-3px;border-left:4px solid;border-top:4px solid;border-radius:16px 0 0}.c2{right:-3px;top:-3px;border-right:4px solid;border-top:4px solid;border-radius:0 16px 0 0}.c3{left:-3px;bottom:-3px;border-left:4px solid;border-bottom:4px solid;border-radius:0 0 0 16px}.c4{right:-3px;bottom:-3px;border-right:4px solid;border-bottom:4px solid;border-radius:0 0 16px}
-  .banner { position:absolute;bottom:20px;left:50%;transform:translateX(-50%);max-width:96%;white-space:nowrap;text-align:center;padding:11px 20px;border-radius:10px;font-size:clamp(.76rem,1.5vw,.94rem);font-weight:700;color:#fff;background:rgba(7,18,34,.78);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.2); }
+  .banner { position:absolute;bottom:20px;left:50%;transform:translateX(-50%);max-width:96%;white-space:nowrap;text-align:center;padding:11px 20px;border-radius:10px;font-size:1rem;font-weight:700;color:#fff;background:var(--primary);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.2); }
   .banner.ok { background:rgba(12,107,66,.88); }.banner.bad { background:rgba(145,26,38,.9); }
   .side { display:flex;flex-direction:column;min-height:0;padding:22px 26px;background:#fff;border:10px solid var(--paper); }
   .welcome { display:flex;align-items:center;gap:12px;font-family:Sora,"Noto Sans Thai",sans-serif;font-size:1.4rem;font-weight:800; }.welcome i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--primary);font-style:normal}.profile{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;padding-top:18px}.profile.show{display:flex;animation:rise .35s ease-out}.profile .avatar{width:136px;height:136px;border:6px solid #fff;box-shadow:0 0 0 3px var(--line),0 18px 35px rgba(18,59,103,.18);border-radius:18px;object-fit:cover;background:#e8eef5}.profile h2{font-family:Sora,"Noto Sans Thai",sans-serif;text-align:center;font-size:1.58rem;margin:16px 0 4px}.profile .role{color:var(--primary);font-weight:700}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:18px}.fact{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.fact small{display:block;color:#64748b;font-weight:700}.fact b{display:block;margin-top:4px;font-size:1.08rem}.resultTime{width:100%;display:flex;justify-content:space-between;margin-top:auto;padding:14px;border-radius:10px;background:var(--soft)}.resultBar{width:100%;padding:15px;margin-top:11px;border-radius:10px;text-align:center;background:var(--success);color:#fff;font-size:1.12rem;font-weight:800}.resultBar.bad{background:var(--danger)}
-  .waiting { flex:1;min-height:0;display:flex;flex-direction:column;margin-top:18px; }.ready{padding:17px 18px;border-radius:12px;background:linear-gradient(130deg,var(--primary),#0f5c94);color:#fff;box-shadow:0 12px 26px rgba(22,119,184,.18)}.ready h2{font-family:Sora,"Noto Sans Thai",sans-serif;margin:4px 0;font-size:clamp(.8rem,1.55vw,1.16rem);white-space:nowrap}.ready p{margin:0;opacity:.8;font-size:.82rem}.waitingContent{display:flex;flex:1;min-height:0;flex-direction:column;margin-top:13px;gap:13px}.recentPanel{display:flex;flex:1;min-height:0;flex-direction:column}.listTitle{display:flex;justify-content:space-between;margin:0 0 9px;font-family:Sora,"Noto Sans Thai",sans-serif;font-weight:800}.list { min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px; }.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--paper)}.item img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:#e6edf5}.item div{min-width:0;flex:1}.item b,.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item span{font-size:.72rem;color:#64748b}.tag{font-size:.7rem;font-weight:800;color:var(--success);background:#e3f6ed;padding:4px 7px;border-radius:6px}
+  .waiting { flex:1;min-height:0;display:flex;flex-direction:column;margin-top:18px; }.ready{padding:17px 18px;border-radius:12px;background:linear-gradient(130deg,var(--primary),#0f5c94);color:#fff;box-shadow:0 12px 26px rgba(22,119,184,.18)}.ready h2{font-family:Sora,"Noto Sans Thai",sans-serif;margin:4px 0;font-size:1.16rem;white-space:nowrap}.ready p{margin:0;opacity:.8;font-size:.82rem}.waitingContent{display:flex;flex:1;min-height:0;flex-direction:column;margin-top:13px;gap:13px}.recentPanel{display:flex;flex:1;min-height:0;flex-direction:column}.listTitle{display:flex;justify-content:space-between;margin:0 0 9px;font-family:Sora,"Noto Sans Thai",sans-serif;font-weight:800}.list { min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px; }.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--paper)}.item img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:#e6edf5}.item div{min-width:0;flex:1}.item b,.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item span{font-size:.72rem;color:#64748b}.tag{font-size:.7rem;font-weight:800;color:var(--success);background:#e3f6ed;padding:4px 7px;border-radius:6px}
   .news{position:fixed;bottom:8px;left:20px;right:20px;z-index:10;overflow:hidden;white-space:nowrap;border-radius:10px;padding:8px;background:var(--primary);color:#fff;font-weight:700}.news div{display:inline-block;animation:run 30s linear infinite}@keyframes run{to{transform:translateX(-50%)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes pulse{50%{opacity:.35}}
   .saver{position:fixed;inset:0;z-index:60;display:none;color:#fff;background:radial-gradient(1100px 640px at 82% -10%,#1d4f86 0%,#122c4e 46%,#0d1f38 100%)}.saver.show{display:grid;grid-template-columns:1.35fr 1fr}.saverMedia{min-height:38vh;overflow:hidden;background:rgba(4,10,20,.72);display:grid;place-items:center}.saverMedia img,.saverMedia video{width:100%;height:100%;object-fit:contain}.saverCenter{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}.saverLogo{width:96px;height:96px;border-radius:20px;object-fit:contain;background:#fff;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}.saverPanel{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:34px 38px;min-width:0}.saverBrand{display:flex;align-items:center;gap:16px;min-width:0}.saverBrandLogo{width:64px;height:64px;border-radius:16px;object-fit:contain;background:#fff;padding:6px;box-shadow:0 10px 26px rgba(0,0,0,.35);flex:none}.saverMark{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--primary);font-size:26px;flex:none}.saverEyebrow{font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.6}.saverSchool{font-family:Outfit,"Noto Sans Thai",sans-serif;font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:800;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saverDate{font-size:.82rem;opacity:.65}.saverGroup{border-top:1px solid rgba(255,255,255,.14);padding-top:16px}.saverHead{display:flex;align-items:end;justify-content:space-between}.saverHead b{font-family:Outfit,"Noto Sans Thai",sans-serif;font-size:1.05rem}.saverHead span{font-size:.8rem;opacity:.65}.saverGroup .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.saverGroup .grid div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}.saverGroup .grid small{display:block;font-size:.75rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.06em}.saverGroup .grid b{display:block;margin-top:2px;font-family:Outfit,sans-serif;font-size:2.9rem;line-height:1.05;color:#70dda7;font-variant-numeric:tabular-nums}.saverGroup .grid div+div b{color:#fff}.saverFoot{display:flex;align-items:center;gap:8px;font-size:.8rem;opacity:.65}
   @media(max-width:850px){.today{display:none}.top{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}.app{grid-template-columns:1fr;height:calc(100vh - 88px);overflow:auto}.stage{min-height:55vh;border:8px solid var(--paper);border-bottom:0}.side{min-height:45vh;border-width:8px}.brand span{display:none}}
@@ -51,7 +51,7 @@ KIOSK_HTML = r"""<!doctype html>
     .top{height:122px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:7px 14px;padding:12px 20px}
     .brand{grid-column:1;grid-row:1}.brand span{display:block}.timebox{grid-column:2;grid-row:1}.clock{font-size:1.5rem}
     .today{display:block;grid-column:1/-1;grid-row:2;text-align:center;padding:7px 14px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-    .app{height:calc(100vh - 122px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(22rem,54%) minmax(0,46%);overflow:hidden}
+    .app{height:calc(100vh - 122px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(26rem,62%) minmax(0,38%);overflow:hidden}
     .stage{min-height:0;border:8px solid var(--paper);border-bottom:0}.guide{width:min(80cqh,92cqw)}
     .side{min-height:0;border:8px solid var(--paper);padding:16px 20px}
     .waiting{margin-top:14px}.waitingContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.waitingContent:has(.visitorBox[style*="display: flex"]){grid-template-columns:repeat(2,minmax(0,1fr))}.visitorBox{margin:0;min-width:0;min-height:0;justify-content:center;overflow:hidden}.visitorBox img{width:118px;height:118px}.recentPanel{min-width:0}
@@ -60,19 +60,26 @@ KIOSK_HTML = r"""<!doctype html>
     .facts{grid-column:2;grid-row:1;margin-top:0}.resultTime{grid-column:2;grid-row:2;margin-top:10px}.resultBar{grid-column:2;grid-row:3;margin-top:10px;align-self:start}
     .saver.show{grid-template-columns:1fr;grid-template-rows:minmax(36%,1fr) auto}.saverPanel{padding:24px}.saverGroup .grid{grid-template-columns:1fr 1fr}
   }
-  @media(orientation:portrait) and (min-width:600px) and (max-height:950px){.app{grid-template-rows:minmax(20rem,51%) minmax(0,49%)}.side{padding-block:14px;overflow-y:auto}.visitorBox img{width:96px;height:96px}}
+  @media(orientation:portrait) and (min-width:600px) and (max-height:950px){.app{grid-template-rows:minmax(22rem,58%) minmax(0,42%)}.side{padding-block:14px;overflow-y:auto}.visitorBox img{width:96px;height:96px}}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 .visitorBox{margin-bottom:12px;padding:12px;border-radius:12px;border:1px solid var(--line);border-top:4px solid var(--primary);background:var(--paper);text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .visitorBox b{color:var(--primary);font-size:1rem}
 .visitorBox small{color:#64748b;font-size:.78rem}
 .visitorBox img{width:150px;height:150px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;padding:6px}
+  .welcome { min-width:0; }.welcome span { overflow-wrap:anywhere;font-size:1.15rem; }
+  .waitingContent { display:grid;grid-template-columns:minmax(0,1fr);gap:14px; }
+  .waitingContent.has-visitor { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .recentPanel,.visitorBox { min-width:0; }.visitorBox { margin:0; }.visitorBox small { overflow-wrap:anywhere;max-width:100%; }
+  .banner { max-width:96%;white-space:normal; }.banner:not(.bad):not(.ok) { white-space:nowrap;font-size:1rem; }
+  .saverMedia { position:relative; }.saverMedia video { position:static;translate:none; }
+  @media(max-width:599px){.ready h2{font-size:.78rem}.waitingContent.has-visitor{gap:8px}.visitorBox{padding:8px}.visitorBox img{width:90px;height:90px}.banner:not(.bad):not(.ok){font-size:.7rem}.welcome span{font-size:1rem}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><div class="brandMark" id="logoFallback">✦</div><img id="logo" alt="" style="display:none"/><div><b id="school">FaceGate</b><span id="kioskTitle">ระบบสแกนใบหน้าเข้า-ออกโรงเรียน</span></div></div>
   <div class="today"><span id="todayLabel">วันนี้</span> · นักเรียน <b id="sStudents">0</b> คน · บุคลากร <b id="sStaff">0</b> คน</div>
-  <div class="timebox"><div><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div></div><button class="adminBtn" onclick="location.href='/admin'">หลังบ้าน (F9)</button></div>
+  <div class="timebox"><div><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div></div><button class="adminBtn" onclick="location.href='/admin'">หลังบ้าน</button></div>
 </header>
 <div class="app">
   <div class="stage" id="stage"><video id="cam" autoplay playsinline muted></video><div class="shade"></div><div class="live"><i></i><span id="liveLabel">กล้องสด</span></div><div class="guide"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div><div class="banner" id="banner">กรุณายืนให้ใบหน้าตรงกับกรอบใบหน้าบนหน้าจอ</div>
@@ -107,6 +114,7 @@ KIOSK_HTML = r"""<!doctype html>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 let display = { mirror: true, rotate: 0, voice_enabled: true, next_delay_seconds: 5 };
 let broadcastMedia = [], broadcastIndex = 0, broadcastTimer = null;
 let content = {};
@@ -148,12 +156,12 @@ function showResult(d, captured) {
   $('waiting').style.display = 'none'; $('profile').className = 'profile show';
   $('profileAvatar').src = d.avatar_url || d.snapshot_url || '';
   $('profileName').textContent = student.full_name || d.message || 'ไม่พบข้อมูล';
-  $('profileRole').textContent = student.person_type === 'staff'
+  $('profileRole').textContent = student.person_type === 'visitor' ? 'ผู้มาเยือน / บุคลากรภายนอก' : student.person_type === 'staff'
     ? ['บุคลากร', student.department, student.position].filter(Boolean).join(' • ')
     : ['นักเรียน', student.class_room ? 'ชั้น ' + student.class_room : ''].filter(Boolean).join(' • ');
   $('profileClass').textContent = student.class_room || student.department || '—';
   $('profileId').textContent = student.student_code || '—';
-  $('scanTime').textContent = serverNow().toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) + ' น.';
+  $('scanTime').textContent = serverNow().toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) + ' น.';
   $('resultBar').className = 'resultBar' + (ok ? '' : ' bad');
   $('resultBar').textContent = ok ? (content.kiosk_success_label || 'บันทึกสำเร็จ') : d.message;
   setTimeout(() => { $('profile').className = 'profile'; $('waiting').style.display = ''; }, (d.next_delay_seconds || 5) * 1000);
@@ -349,14 +357,14 @@ async function loadRecent() {
     const data = await (await fetch('/local/api/public/kiosk/recent')).json();
     display = data.display || display;
     broadcastMedia = data.broadcast_media || [];
-    applyCameraLook();
+    applyCameraLook();$('clock').parentElement.style.display=display.show_clock===false?'none':'';
     if (display.news_enabled && display.news_text) {
       $('newsBox').style.display = 'block';
       $('news').textContent = (display.news_text + '   •   ').repeat(8);
     } else { $('newsBox').style.display = 'none'; }
     $('list').innerHTML = (display.show_recent ? (data.items || []) : []).map((i) => `
       <div class="item"><img src="${i.snapshot_url || i.avatar_url || ''}" alt="" />
-        <div><b>${i.name}</b><span>${i.detail || ''} • ${new Date(i.scanned_at).toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn',{hour:'2-digit',minute:'2-digit'})}</span></div>
+        <div><b>${esc(i.name)}</b><span>${esc(i.detail || '')} • ${new Date(i.scanned_at).toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false})}</span></div>
         <div class="tag ${i.direction === 'out' ? 'out' : ''}">${i.direction === 'out' ? 'ออก' : 'เข้า'}</div></div>`).join('')
       || '<div style="color:#94a3b8;font-size:.9rem">ยังไม่มีการสแกนวันนี้</div>';
   } catch (e) {}
@@ -376,13 +384,13 @@ async function loadStats() {
       $('visitorQr').src = '/local/api/public/visit/qr.svg';
       $('visitorUrl').textContent = url;
       $('visitorCount').textContent = s.visitors_present || 0;
-      vBox.style.display = 'flex';
+      vBox.style.display = 'flex';vBox.parentElement.classList.add('has-visitor');
     } else {
-      vBox.style.display = 'none';
+      vBox.style.display = 'none';vBox.parentElement.classList.remove('has-visitor');
     }
     $('studentTotal').textContent = s.total_students || 0; $('studentPresent').textContent = s.students_present || 0; $('studentAbsent').textContent = s.absent_students || 0;
     $('staffTotal').textContent = s.total_staff || 0; $('staffPresent').textContent = s.staff_present || 0; $('staffAbsent').textContent = s.absent_staff || 0;
-    $('saverSchool').textContent = s.school_name || 'โรงเรียนของเรา'; $('saverDate').textContent = serverNow().toLocaleDateString('th-TH-u-ca-buddhist-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    $('saverSchool').textContent = s.school_name || 'โรงเรียนของเรา'; $('saverDate').textContent = serverNow().toLocaleDateString('th-TH-u-ca-buddhist-nu-latn',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
     checkinOnly = !!s.checkin_only;
     idleMinutes = Number(s.idle_stats_minutes || 0);
     statsMode = s.screensaver_mode === 'stats';
@@ -401,28 +409,37 @@ function applySaver() {
   const idle = idleMinutes > 0 && Date.now() - lastActivity > idleMinutes * 60000;
   const show = statsMode && (windowsClosed || idle);
   $('saver').className = 'saver' + (show ? ' show' : '');
-  if (show) showBroadcast(); else if (broadcastTimer) { clearTimeout(broadcastTimer); broadcastTimer = null; }
+  if (show) showBroadcast(); else stopBroadcast();
 }
+let broadcastPlaying = null;
+function stopBroadcast(){if(broadcastTimer)clearTimeout(broadcastTimer);broadcastTimer=null;const video=$('saverMedia').querySelector('video');if(video)video.pause();}
 function showBroadcast() {
-  const box = $('saverMedia'); if (!box || !broadcastMedia.length || broadcastTimer) return;
-  const item = broadcastMedia[broadcastIndex % broadcastMedia.length];
-  if (item.media_type === 'video') { const single = broadcastMedia.length <= 1; const vol = Math.min(Math.max(item.volume ?? 30, 0), 100); box.innerHTML = `<video src="${item.url}" autoplay ${vol <= 0 ? 'muted' : ''} playsinline ${single ? 'loop' : ''}></video>`; const vid = box.querySelector('video'); vid.volume = vol / 100; vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); }); if (!single) vid.onended=nextBroadcast; }
-  else { box.innerHTML = `<img src="${item.url}" alt=""/>`; broadcastTimer=setTimeout(nextBroadcast, Math.max(3,item.duration_seconds||10)*1000); }
+  const box=$('saverMedia');if(!box)return;
+  if(!broadcastMedia.length){stopBroadcast();if(broadcastPlaying){box.innerHTML='<div class="saverCenter"><h2></h2></div>';box.querySelector('h2').textContent=content.school_name||'สถิติวันนี้';broadcastPlaying=null;}return;}
+  const item=broadcastMedia[broadcastIndex%broadcastMedia.length];
+  const key=JSON.stringify([item.id,item.url,item.volume,item.duration_seconds]);
+  if(broadcastPlaying===key){const video=box.querySelector('video');if(video&&video.paused)video.play().catch(()=>{});if(video||broadcastTimer)return;}
+  stopBroadcast();broadcastPlaying=key;box.replaceChildren();
+  if(item.media_type==='video'){
+    const video=document.createElement('video');video.src=item.url;video.autoplay=true;video.playsInline=true;video.loop=broadcastMedia.length===1;video.volume=Math.min(Math.max(item.volume??30,0),100)/100;video.muted=video.volume===0;
+    box.append(video);video.onended=nextBroadcast;video.onerror=()=>{broadcastTimer=setTimeout(nextBroadcast,3000);};
+    video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});});
+  }else{const image=document.createElement('img');image.src=item.url;image.alt=item.title||'';box.append(image);broadcastTimer=setTimeout(nextBroadcast,Math.max(3,item.duration_seconds||10)*1000);}
 }
-function nextBroadcast(){ if(broadcastTimer) clearTimeout(broadcastTimer); broadcastTimer=null; broadcastIndex=(broadcastIndex+1)%Math.max(1,broadcastMedia.length); showBroadcast(); }
+function nextBroadcast(){stopBroadcast();broadcastPlaying=null;broadcastIndex=(broadcastIndex+1)%Math.max(1,broadcastMedia.length);if($('saver').classList.contains('show'))showBroadcast();}
+function wake(){lastActivity=Date.now();$('saver').className='saver';stopBroadcast();}
 
-function wake() { lastActivity = Date.now(); $('saver').className = 'saver'; }
 window.addEventListener('pointerdown', bumpActivity);
 window.addEventListener('keydown', bumpActivity);
 function clock() {
   const now = serverNow();
-  $('clock').textContent = now.toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn', { hour: '2-digit', minute: '2-digit', second:'2-digit', hour12:false });
-  $('date').textContent = now.toLocaleDateString('th-TH-u-ca-buddhist-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('clock').textContent = now.toLocaleTimeString('th-TH-u-ca-buddhist-nu-latn', { timeZone:'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second:'2-digit', hour12:false });
+  $('date').textContent = now.toLocaleDateString('th-TH-u-ca-buddhist-nu-latn', { timeZone:'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 loadBrand(); startCamera(); loadRecent(); loadStats(); clock();
 setInterval(tick, 150); setInterval(loadRecent, 15000); setInterval(loadStats, 60000);
 setInterval(applySaver, 5000);
-setInterval(clock, 1000); setInterval(loadBrand, 120000);
+setInterval(clock, 1000); setInterval(loadBrand, 15000);
 </script>
 <div id="licBanner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#B7791F;color:#fff;font:600 15px Manrope,'Noto Sans Thai',sans-serif;text-align:center;padding:8px 12px"></div>
 <script>
