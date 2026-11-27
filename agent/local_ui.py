@@ -66,6 +66,8 @@ KIOSK_HTML = r"""<!doctype html>
 .visitorBox b{color:var(--primary);font-size:1rem}
 .visitorBox small{color:#64748b;font-size:.78rem}
 .visitorBox img{width:150px;height:150px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;padding:6px}
+  body.license-warning .app { height:calc(100vh - 130px); }
+  @media(orientation:portrait) and (min-width:600px){body.license-warning .app{height:calc(100vh - 164px)}}
   .welcome { min-width:0; }.welcome span { overflow-wrap:anywhere;font-size:1.15rem; }
   .waitingContent { display:grid;grid-template-columns:minmax(0,1fr);gap:14px; }
   .waitingContent.has-visitor { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -140,6 +142,8 @@ async function startCamera() {
   try { $('cam').srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); }
   catch (e) { say('ไม่พบกล้อง กรุณาตรวจสายกล้องแล้วเปิดโปรแกรมใหม่', 'bad'); }
 }
+function fitGuidance(){const heading=$('subtitle');if(!heading)return;heading.style.fontSize='1.16rem';const available=heading.clientWidth;if(available>0&&heading.scrollWidth>available){heading.style.fontSize=Math.max(11,18.56*available/heading.scrollWidth)+'px';}}
+window.addEventListener('resize',fitGuidance);
 var lastStatusText = '';
 function say(text, kind) { const b = $('banner'); b.textContent = text; b.className = 'banner' + (kind ? ' ' + kind : ''); lastStatusText = text || ''; }
 function applyCameraLook() {
@@ -336,7 +340,8 @@ async function loadBrand() {
     $('kioskTitle').textContent = c.kiosk_title || 'ระบบสแกนใบหน้าเข้า-ออกโรงเรียน';
     let sub = c.kiosk_subtitle || 'กรุณายืนให้ใบหน้าตรงกับกรอบใบหน้าบนหน้าจอ';
     if (sub === 'กรุณามองกล้องในกรอบวงรี' || sub === 'ยืนให้ใบหน้าอยู่ในกรอบทีละคน') sub = 'กรุณายืนให้ใบหน้าตรงกับกรอบใบหน้าบนหน้าจอ';
-    $('subtitle').textContent = c.device_name ? `${c.device_name} • ${sub}` : sub;
+    $('subtitle').textContent = sub;
+    fitGuidance();
     const school = c.school_name || c.brand_name || 'โรงเรียนของเรา';
     let welcome = c.kiosk_welcome || 'ยินดีต้อนรับเข้าสู่';
     if (welcome === 'ยินดีต้อนรับกลับโรงเรียน!' || welcome === 'ยินดีต้อนรับกลับโรงเรียน') welcome = 'ยินดีต้อนรับเข้าสู่';
@@ -456,6 +461,7 @@ async function checkLicense(){
     else if(!s.valid) t = (s.error || 'รหัสใบอนุญาตไม่ถูกต้อง') + ' — ระบบยังสแกนได้ตามปกติ';
     else if(s.expired) t = 'ใบอนุญาตหมดอายุแล้ว — ระบบยังสแกนได้และข้อมูลไม่หาย กรุณาต่ออายุ';
     b.textContent = t; b.style.display = t ? 'block' : 'none';
+    document.body.classList.toggle('license-warning',!!t);
   }catch(e){}
 }
 checkLicense(); setInterval(checkLicense, 3600000);
